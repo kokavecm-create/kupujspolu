@@ -822,6 +822,58 @@ const upload = multer({
   }
 });
 
+app.get('/api/verify-payment', async (req, res) => {
+  try {
+    if (!stripe) {
+      return res.status(500).json({ ok: false, error: 'Stripe nie je nakonfigurovaný.' });
+    }
+
+    const sessionId = String(req.query.session_id || '').trim();
+    const uploadId = String(req.query.uploadId || '').trim();
+
+    if (!sessionId || !uploadId) {
+      return res.status(400).json({ ok: false, error: 'Chýba session_id alebo uploadId.' });
+    }
+
+    if (!sessionId.startsWith('cs_')) {
+      return res.status(400).json({ ok: false, error: 'Neplatné session_id.' });
+    }
+
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
+    const metadataUploadId = session.metadata?.uploadId || '';
+
+    if (metadataUploadId !== uploadId) {
+      return res.status(400).json({ ok: false, error: 'Platba nepatrí k uvedenému prípadu.' });
+    }
+
+    const isPaid = session.payment_status === 'paid';
+    if (!isPaid) {
+      return res.status(409).json({
+        ok: false,
+        paid: false,
+        status: session.status || '',
+        paymentStatus: session.payment_status || ''
+      });
+    }
+
+    const amountTotal = Number(session.amount_total || 0);
+    const value = Number((amountTotal / 100).toFixed(2));
+    const currency = String(session.currency || 'eur').toUpperCase();
+
+    return res.json({
+      ok: true,
+      paid: true,
+      uploadId,
+      transactionId: session.id,
+      value,
+      currency
+    });
+  } catch (error) {
+    console.error('GET /api/verify-payment error:', error);
+    return res.status(400).json({ ok: false, error: 'Platbu sa nepodarilo overiť.' });
+  }
+});
+
 app.get('/api/health', (req, res) => {
   res.json({
     ok: true,

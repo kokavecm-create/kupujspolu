@@ -463,7 +463,13 @@
     </div>
   </div>
 
-  <main class="page">
+  <main class="page" id="paymentLoading">
+    <div class="status-pill" id="verificationPill">Overujem platbu</div>
+    <h1 id="verificationTitle">Overujeme potvrdenie platby.</h1>
+    <p class="lead" id="verificationText">Prosím, počkaj chvíľu. Overujeme stav platby priamo cez Stripe.</p>
+  </main>
+
+  <main class="page" id="paymentContent" style="display:none;">
     <div class="status-pill">Platba potvrdená</div>
 
     <h1>Platba potvrdená.<br>Prípad je zaradený do spracovania.</h1>
@@ -579,8 +585,8 @@
   </footer>
 
   <script>
-    function getPlanLabel(fee) {
-      if (String(fee) === '399') {
+    function getPlanLabel(value) {
+      if (Number(value) === 399) {
         return 'Garancia+';
       }
       return 'Štandard';
@@ -591,11 +597,76 @@
       return url.searchParams.get(name);
     }
 
-    const uploadId = getQueryParam('uploadId') || '—';
-    const fee = getQueryParam('fee') || '129';
+    function showVerificationError(message) {
+      const pill = document.getElementById('verificationPill');
+      const title = document.getElementById('verificationTitle');
+      const text = document.getElementById('verificationText');
 
-    document.getElementById('uploadIdValue').textContent = uploadId;
-    document.getElementById('planValue').textContent = getPlanLabel(fee);
+      pill.textContent = 'Platba nie je overená';
+      title.textContent = 'Platbu sa nepodarilo potvrdiť.';
+      text.textContent = message || 'Skontroluj prosím stav platby alebo nás kontaktuj. Táto stránka sama o sebe nepotvrdzuje úhradu.';
+    }
+
+    function sendPurchaseOnce(payment) {
+      if (typeof gtag !== 'function') return;
+
+      const storageKey = `ga4_purchase_${payment.transactionId}`;
+      try {
+        if (localStorage.getItem(storageKey) === 'sent') return;
+      } catch (_) {}
+
+      gtag('event', 'purchase', {
+        transaction_id: payment.transactionId,
+        value: Number(payment.value),
+        currency: payment.currency || 'EUR',
+        items: [{
+          item_id: Number(payment.value) === 399 ? 'garancia_plus' : 'standard',
+          item_name: Number(payment.value) === 399 ? 'Garancia+' : 'Štandard',
+          price: Number(payment.value),
+          quantity: 1
+        }],
+        upload_id: payment.uploadId
+      });
+
+      try {
+        localStorage.setItem(storageKey, 'sent');
+      } catch (_) {}
+    }
+
+    async function verifyPayment() {
+      const uploadId = getQueryParam('uploadId');
+      const sessionId = getQueryParam('session_id');
+
+      if (!uploadId || !sessionId) {
+        showVerificationError('V odkaze chýbajú údaje potrebné na bezpečné overenie platby.');
+        return;
+      }
+
+      try {
+        const response = await fetch(`/api/verify-payment?session_id=${encodeURIComponent(sessionId)}&uploadId=${encodeURIComponent(uploadId)}`, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' },
+          cache: 'no-store'
+        });
+
+        const payment = await response.json().catch(() => ({}));
+
+        if (!response.ok || !payment.ok || !payment.paid) {
+          throw new Error(payment.error || 'Stripe zatiaľ nepotvrdil úspešnú platbu.');
+        }
+
+        document.getElementById('uploadIdValue').textContent = payment.uploadId;
+        document.getElementById('planValue').textContent = getPlanLabel(payment.value);
+        document.getElementById('paymentLoading').style.display = 'none';
+        document.getElementById('paymentContent').style.display = 'block';
+
+        sendPurchaseOnce(payment);
+      } catch (error) {
+        showVerificationError(error.message || 'Platbu sa nepodarilo overiť.');
+      }
+    }
+
+    verifyPayment();
   </script>
 
 <div class="floating-socials" aria-label="Sociálne siete a podpora">

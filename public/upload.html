@@ -1140,6 +1140,15 @@
           throw new Error(uploadData.error || 'Nepodarilo sa odoslať formulár.');
         }
 
+        if (typeof gtag === 'function') {
+          gtag('event', 'generate_lead', {
+            currency: 'EUR',
+            value: Number(selectedFee),
+            lead_source: 'offer_upload',
+            upload_id: uploadData.uploadId
+          });
+        }
+
         const checkoutRes = await fetch('/api/create-checkout-session', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -1157,7 +1166,36 @@
           throw new Error(checkoutData.error || 'Nepodarilo sa vytvoriť platbu.');
         }
 
-        window.location.href = checkoutData.url;
+        const goToCheckout = () => {
+          window.location.href = checkoutData.url;
+        };
+
+        if (typeof gtag === 'function') {
+          let redirected = false;
+          const redirectOnce = () => {
+            if (redirected) return;
+            redirected = true;
+            goToCheckout();
+          };
+
+          gtag('event', 'begin_checkout', {
+            currency: 'EUR',
+            value: Number(selectedFee),
+            items: [{
+              item_id: selectedFee === '399' ? 'garancia_plus' : 'standard',
+              item_name: selectedFee === '399' ? 'Garancia+' : 'Štandard',
+              price: Number(selectedFee),
+              quantity: 1
+            }],
+            upload_id: uploadData.uploadId,
+            event_callback: redirectOnce,
+            event_timeout: 1200
+          });
+
+          setTimeout(redirectOnce, 1300);
+        } else {
+          goToCheckout();
+        }
       } catch (err) {
         setMessage('error', err.message || 'Nastala chyba. Skús to prosím znova.');
       } finally {
