@@ -1,0 +1,15 @@
+(() => {
+'use strict';
+const ID='G-G0ZK0S5265', KEY='ks_privacy_v1', TTL=180*86400000;
+let permitted=false,loaded=false,banner;
+const preview=['localhost','127.0.0.1','terminal.local'].includes(location.hostname)||['file:','about:'].includes(location.protocol);
+window.ksPrivacy={analyticsAllowed:()=>permitted&&!preview};
+function read(){try{const c=JSON.parse(localStorage.getItem(KEY));return c&&Date.now()-c.time<TTL&&typeof c.analytics==='boolean'?c:null}catch{return null}}
+function enable(){if(preview||loaded)return;loaded=true;window.dataLayer=window.dataLayer||[];window.gtag=function(){if(arguments[0]==='event'&&!permitted){arguments[2]?.event_callback?.();return}window.dataLayer.push(arguments)};
+gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});gtag('js',new Date());gtag('consent','update',{analytics_storage:'granted'});gtag('config',ID,{cookie_expires:15552000,cookie_update:false,allow_google_signals:false,allow_ad_personalization_signals:false});const script=document.createElement('script');script.async=true;script.src='https://www.googletagmanager.com/gtag/js?id='+ID;document.head.appendChild(script)}
+function erase(){try{Object.keys(localStorage).filter(k=>k.startsWith('ga4_purchase_')).forEach(k=>localStorage.removeItem(k))}catch{};for(const c of document.cookie.split(';')){const name=c.trim().split('=')[0];if(!/^(_ga|_gcl)/.test(name))continue;for(const domain of ['',location.hostname,'.'+location.hostname,'.kupujspolu.sk'])document.cookie=name+'=; Max-Age=0; path=/'+(domain?'; domain='+domain:'')}}
+function apply(value){permitted=value;window['ga-disable-'+ID]=!value;if(value){enable();if(loaded)gtag('consent','update',{analytics_storage:'granted'});window.dispatchEvent(new Event('ks-analytics-consent'))}else{if(loaded)gtag('consent','update',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});erase()}}
+function choose(value){try{localStorage.setItem(KEY,JSON.stringify({analytics:value,time:Date.now()}))}catch{}apply(value);banner.hidden=true}
+const initial=read();if(initial)apply(initial.analytics);
+document.addEventListener('DOMContentLoaded',()=>{banner=document.createElement('section');banner.className='ks-cookie';banner.setAttribute('aria-label','Nastavenia cookies');banner.innerHTML='<div><strong>Cookies podľa teba</strong><p>Nevyhnutné funkcie zabezpečujú fungovanie webu. Analytiku Google zapneme len so súhlasom. Odmietnutie neovplyvní objednávku. <a href="/gdpr.html">Viac informácií</a></p></div><div class="ks-cookie-actions"><button type="button" data-choice="no">Iba nevyhnutné</button><button type="button" data-choice="yes">Povoliť analytiku</button></div>';document.body.prepend(banner);banner.hidden=!!initial;banner.querySelectorAll('[data-choice]').forEach(b=>b.addEventListener('click',()=>choose(b.dataset.choice==='yes')));document.querySelectorAll('[data-privacy-settings]').forEach(b=>b.addEventListener('click',()=>{banner.hidden=false;banner.scrollIntoView({block:'start'});banner.querySelector('button').focus()}));});
+})();
