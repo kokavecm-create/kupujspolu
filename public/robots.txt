@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://kupujspolu.sk/sitemap.xml
+Sitemap: https://www.kupujspolu.sk/sitemap.xml

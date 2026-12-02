@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#090d14">
+  <title>Dopyt prijatý — KupujSpolu.sk</title>
+  <link rel="stylesheet" href="/assets/site-shell.css">
+  <script src="/assets/privacy.js"></script>
+  <style>
+    *{box-sizing:border-box}body{margin:0;background:#090d14;color:#f3f5f8;font-family:Arial,Helvetica,sans-serif}.wrap{max-width:850px;margin:auto;padding:0 24px}
+    header{padding:28px 0;border-bottom:1px solid #ffffff20}.logo,.logo:visited{color:#f3f5f8;text-decoration:none;font-weight:800;font-size:25px;letter-spacing:-1.3px}.logo b{color:#3b82f6}.logo small{font-size:16px}
+    main{padding:85px 0 110px}.pill{display:inline-block;padding:8px 13px;border:1px solid #1f6b3a;background:#12331f;color:#dcfce7;font-size:11px;font-weight:700;margin-bottom:25px}
+    h1{font-size:clamp(45px,7vw,76px);line-height:1.02;letter-spacing:-.055em;font-weight:500;margin:0 0 25px}.lead{font-size:16px;line-height:1.8;color:#bdc9d8;max-width:680px}
+    .box{margin:35px 0;background:#101a28;border:1px solid #2a3a50;padding:25px}.box h2{font-size:21px;margin:0 0 15px}.box ol{margin:0;padding-left:22px;color:#b5c3d5;line-height:1.9;font-size:13px}
+    .id{font-size:11px;color:#8093aa;margin-top:18px}.btn{display:inline-flex;background:#3b82f6;color:white;text-decoration:none;padding:16px 21px;font-size:13px;font-weight:700}
+    footer{border-top:1px solid #ffffff20;padding:30px 0;color:#8495aa;font-size:10px}
+  </style>
+</head>
+<body>
+<header><div class="wrap"><a href="/" class="logo">kupuj<b>spolu</b><small>.sk</small></a></div></header>
+<main class="wrap">
+  <span class="pill">DOPYT BOL PRIJATÝ</span>
+  <h1>Hotovo.<br>Zatiaľ nič neplatíš.</h1>
+  <p class="lead">Tvoj záujem o nové auto sme prijali. Zaradíme ho medzi podobné dopyty. Ak sa vytvorí relevantná skupina, ozveme sa ti s ďalším postupom a ty sa až vtedy rozhodneš, či chceš pokračovať do platenej fázy spoločného vyjednávania.</p>
+  <div class="box">
+    <h2>Čo teraz?</h2>
+    <ol>
+      <li>Skontroluj e-mail s potvrdením prijatia dopytu.</li>
+      <li>Ak si ešte neposlal cenovú ponuku, nemusíš ju zháňať okamžite. Môžeme si ju vypýtať neskôr.</li>
+      <li>Ak sa začne tvoriť relevantná skupina, overíme, či tvoj záujem stále trvá.</li>
+      <li>Bez tvojho ďalšieho potvrdenia a samostatnej platby nebudeš zaradený do platenej služby.</li>
+    </ol>
+  </div>
+  <a class="btn" href="/">Späť na KupujSpolu.sk</a>
+  <div class="id" id="leadId"></div>
+</main>
+<footer><div class="wrap">© 2026 KupujSpolu.sk · quantivo s.r.o.</div></footer>
+<script>
+const leadId = new URLSearchParams(location.search).get('leadId');
+if (leadId) document.getElementById('leadId').textContent = 'Referenčné číslo: ' + leadId;
+</script>
+<div class="privacy-footer"><button type="button" data-privacy-settings>Nastavenia cookies</button></div>
+</body>
+</html>

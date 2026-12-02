@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Bezplatne zaregistruj svoj záujem o nové auto. Ponuka od predajcu nie je povinná.">
+  <link rel="canonical" href="https://www.kupujspolu.sk/join.html">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#090d14">
+  <title>Pridať dopyt bezplatne — KupujSpolu.sk</title>
+  <link rel="stylesheet" href="/assets/site-shell.css">
+  <script src="/assets/privacy.js"></script>
+  <style>
+    :root{--bg:#090d14;--panel:#111923;--text:#f3f5f8;--muted:#a6b1c0;--blue:#3b82f6;--line:#ffffff24;--max:1180px}
+    *{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+    a{color:inherit;text-decoration:none}.wrap{max-width:var(--max);margin:auto;padding:0 28px}.topbar{border-bottom:1px solid var(--line);background:#090d14f7;position:sticky;top:0;z-index:20}
+    .header{height:74px;display:flex;align-items:center;gap:26px}.logo{font-weight:800;font-size:25px;letter-spacing:-1.3px}.logo b{color:var(--blue)}.logo small{font-size:16px}.back{margin-left:auto;font-size:12px;color:#c5cfdb;text-decoration:underline;text-underline-offset:5px}
+    main{padding:58px 0 90px}.intro{max-width:760px;margin-bottom:36px}.kicker{font-size:10px;letter-spacing:2px;color:#9eb6d5;font-weight:700;margin:0 0 18px}.kicker:before{content:'';display:inline-block;width:6px;height:6px;background:var(--blue);margin:0 10px 2px 0}
+    h1{font-size:clamp(42px,6vw,72px);line-height:1.02;letter-spacing:-.055em;font-weight:500;margin:0 0 20px}.intro p{font-size:15px;line-height:1.75;color:#b8c5d6;max-width:650px}.free-pill{display:inline-flex;padding:9px 13px;border:1px solid #2d66b8;background:#10213f;color:#dbeafe;font-size:11px;font-weight:700;margin-top:8px}
+    .layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(280px,.65fr);gap:34px;align-items:start}.card{background:#0e1622;border:1px solid #26354a;padding:28px}.card h2{font-size:26px;font-weight:500;letter-spacing:-.8px;margin:0 0 8px}.card .lead{font-size:13px;color:#9fb0c5;line-height:1.65;margin:0 0 24px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.field{display:flex;flex-direction:column;gap:8px}.field.full{grid-column:1/-1}.field label,.legend{font-size:12px;color:#d8e1ec;font-weight:700}.hint{font-size:10px;line-height:1.55;color:#8798ae;margin-top:0}
+    input,select,textarea{width:100%;border:1px solid #43546d;background:#0a111c;color:#fff;padding:14px 13px;border-radius:2px;font:inherit;font-size:14px;min-height:48px}textarea{min-height:108px;resize:vertical}
+    input:focus,select:focus,textarea:focus{outline:2px solid #6fa7fa;outline-offset:1px;border-color:#6fa7fa}.radio-row{display:flex;gap:10px;flex-wrap:wrap}.radio{position:relative;flex:1;min-width:145px}.radio input{position:absolute;opacity:0}.radio label{display:block;border:1px solid #43546d;background:#0a111c;padding:14px;cursor:pointer;font-size:13px}.radio input:checked+label{border-color:#6fa7fa;background:#122948}
+    .upload-box{border:1px dashed #607692;background:#0a111c;padding:18px}.upload-box input{border:0;background:transparent;padding:0;min-height:0}.checkbox{display:grid;grid-template-columns:20px 1fr;gap:10px;align-items:start;margin-top:4px}.checkbox input{width:18px;height:18px;min-height:0;margin:1px 0 0}.checkbox label{font-size:11px;line-height:1.65;color:#b6c3d4;font-weight:400}.checkbox a{text-decoration:underline}
+    .submit{width:100%;border:0;background:var(--blue);color:#fff;padding:17px 20px;font-size:14px;font-weight:700;cursor:pointer;min-height:55px;margin-top:6px}.submit:hover{background:#2673e9}.submit:disabled{opacity:.55;cursor:not-allowed}
+    .notice{padding:13px 15px;margin-bottom:18px;font-size:12px;line-height:1.6;border:1px solid}.notice.hidden{display:none}.notice.error{border-color:#7f1d1d;background:#2b1014;color:#fecaca}.notice.ok{border-color:#166534;background:#0e2418;color:#bbf7d0}
+    .side{position:sticky;top:100px}.side .card{background:#101b2a}.side h3{margin:0 0 16px;font-size:21px;font-weight:500}.side ol{margin:0;padding:0;list-style:none;counter-reset:s}.side li{counter-increment:s;border-top:1px solid #ffffff17;padding:17px 0 17px 42px;position:relative;font-size:12px;color:#b7c4d5;line-height:1.6}.side li:before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:17px;color:#6fa7fa;font-size:10px}.side strong{color:#fff}.side .note{font-size:11px;color:#91a4bc;line-height:1.7;border-top:1px solid #ffffff17;padding-top:18px;margin-top:4px}
+    footer{border-top:1px solid var(--line);padding:30px 0 45px;color:#899bb2;font-size:10px;line-height:1.7}.footer-row{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}.footer-row a{text-decoration:underline}
+    @media(max-width:850px){.layout{grid-template-columns:1fr}.side{position:static}.grid{grid-template-columns:1fr}.field.full{grid-column:auto}main{padding-top:38px}.card{padding:22px}.wrap{padding:0 18px}}
+  </style>
+</head>
+<body>
+<div class="topbar">
+  <header class="wrap header">
+    <a href="/" class="logo" aria-label="KupujSpolu.sk — úvod">kupuj<b>spolu</b><small>.sk</small></a>
+    <a class="back" href="/">← Späť na úvod</a>
+  </header>
+</div>
+
+<main class="wrap">
+  <div class="intro">
+    <p class="kicker">BEZPLATNÁ REGISTRÁCIA ZÁUJMU</p>
+    <h1>Aké nové auto<br>plánuješ kúpiť?</h1>
+    <p>Stačí niekoľko základných údajov. Cenovú ponuku od predajcu môžeš priložiť, ale nie je povinná. Po odoslaní formulára nič neplatíš a nevzniká ti povinnosť aktivovať platenú službu.</p>
+    <span class="free-pill">0 € · bez záväzku</span>
+  </div>
+
+  <div class="layout">
+    <section class="card" aria-labelledby="form-title">
+      <h2 id="form-title">Pridať môj dopyt</h2>
+      <p class="lead">Údaje používame na zaradenie tvojho dopytu medzi podobných záujemcov a na ďalšiu komunikáciu o tomto dopyte.</p>
+
+      <div id="message" class="notice hidden" role="alert"></div>
+
+      <form id="interestForm" novalidate>
+        <div class="grid">
+          <div class="field">
+            <label for="znacka">Značka *</label>
+            <select id="znacka" name="znacka" required>
+              <option value="">Vyber značku</option>
+              <option>Audi</option><option>BMW</option><option>Citroën</option><option>Dacia</option><option>Fiat</option>
+              <option>Ford</option><option>Honda</option><option>Hyundai</option><option>Kia</option><option>Mazda</option>
+              <option>Mercedes-Benz</option><option>MG</option><option>Nissan</option><option>Opel</option><option>Peugeot</option>
+              <option>Renault</option><option>SEAT</option><option>Škoda</option><option>Suzuki</option><option>Toyota</option>
+              <option>Volkswagen</option><option>Volvo</option><option value="ine">Iná značka</option>
+            </select>
+          </div>
+          <div class="field" id="otherBrandField" style="display:none">
+            <label for="otherBrand">Iná značka *</label>
+            <input id="otherBrand" name="otherBrand" type="text" placeholder="Napíš značku">
+          </div>
+
+          <div class="field">
+            <label for="model">Model *</label>
+            <input id="model" name="model" type="text" required placeholder="napr. Kodiaq">
+          </div>
+
+          <div class="field">
+            <label for="purchaseTiming">Kedy plánuješ kúpu? *</label>
+            <select id="purchaseTiming" name="purchaseTiming" required>
+              <option value="">Vyber obdobie</option>
+              <option value="do_30_dni">Do 30 dní</option>
+              <option value="1_3_mesiace">1–3 mesiace</option>
+              <option value="3_6_mesiacov">3–6 mesiacov</option>
+              <option value="neskor">Neskôr</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="budget">Orientačný rozpočet (€)</label>
+            <input id="budget" name="budget" type="number" min="0" step="1" placeholder="napr. 35000">
+            <p class="hint">Voliteľné · EUR</p>
+          </div>
+
+          <div class="field full">
+            <label for="configuration">Preferovaná konfigurácia / výbava</label>
+            <textarea id="configuration" name="configuration" placeholder="napr. benzín, automat, 4x4, konkrétna výbava alebo iné požiadavky"></textarea>
+          </div>
+
+          <fieldset class="field full" style="border:0;padding:0;margin:0">
+            <legend class="legend">Máš už cenovú ponuku alebo konfiguráciu? *</legend>
+            <div class="radio-row">
+              <div class="radio"><input id="offerYes" type="radio" name="hasOffer" value="yes"><label for="offerYes">Áno, mám podklad</label></div>
+              <div class="radio"><input id="offerNo" type="radio" name="hasOffer" value="no" checked><label for="offerNo">Nie, zatiaľ nemám</label></div>
+            </div>
+          </fieldset>
+
+          <div class="field full upload-box" id="fileBlock">
+            <label for="offerFile">Priložiť ponuku alebo konfiguráciu</label>
+            <input id="offerFile" name="offerFile" type="file" accept=".pdf,.jpg,.jpeg,.png">
+            <p class="hint">Voliteľné · PDF, JPG alebo PNG · max. 10 MB</p>
+          </div>
+
+          <div class="field">
+            <label for="fullName">Meno a priezvisko *</label>
+            <input id="fullName" name="fullName" type="text" required autocomplete="name" placeholder="napr. Ján Novák">
+          </div>
+          <div class="field">
+            <label for="email">E-mail *</label>
+            <input id="email" name="email" type="email" required autocomplete="email" placeholder="napr. jan@example.com">
+          </div>
+          <div class="field">
+            <label for="telefon">Telefón *</label>
+            <input id="telefon" name="telefon" type="tel" required autocomplete="tel" placeholder="napr. +421 900 123 456">
+          </div>
+          <div class="field full">
+            <label for="note">Poznámka</label>
+            <textarea id="note" name="note" placeholder="Čokoľvek dôležité k plánovanej kúpe."></textarea>
+          </div>
+
+          <div class="field full">
+            <div class="checkbox">
+              <input type="checkbox" id="agreePrivacy" required>
+              <label for="agreePrivacy">Potvrdzujem, že som sa oboznámil/a s <a href="/vop.html" target="_blank" rel="noopener">Obchodnými podmienkami</a> a <a href="/gdpr.html" target="_blank" rel="noopener">informáciami o ochrane osobných údajov</a>. Registrácia je bezplatná a nevzniká ňou povinnosť objednať platenú službu. *</label>
+            </div>
+          </div>
+
+          <div class="field full">
+            <button type="submit" class="submit" id="submitBtn">Pridať môj dopyt bezplatne</button>
+            <p class="hint" style="text-align:center">Odoslaním formulára nevzniká povinnosť zaplatiť 129 € ani inú cenu za službu.</p>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <aside class="side">
+      <div class="card">
+        <h3>Čo bude nasledovať?</h3>
+        <ol>
+          <li><strong>Dopyt prijmeme.</strong><br>Na e-mail dostaneš potvrdenie.</li>
+          <li><strong>Budeme spájať podobné záujmy.</strong><br>Zohľadníme najmä značku, model a termín plánovanej kúpy.</li>
+          <li><strong>Overíme aktuálnosť.</strong><br>Keď sa začne tvoriť relevantná skupina, môžeme si potvrdiť, že kúpu stále plánuješ.</li>
+          <li><strong>O platbe rozhodneš až potom.</strong><br>Ak vznikne relevantná skupina, dostaneš samostatnú možnosť aktivovať platené vyjednávanie.</li>
+        </ol>
+        <p class="note">Registrácia sama osebe negarantuje vytvorenie skupiny ani konkrétny výsledok rokovania s predajcom.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap footer-row">
+    <div>© 2026 KupujSpolu.sk · quantivo s.r.o. · IČO 57532711</div>
+    <div><a href="/gdpr.html">Ochrana údajov</a> · <a href="/vop.html">VOP</a> · <a href="/kontakt.html">Kontakt</a></div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const form = document.getElementById('interestForm');
+  const submitBtn = document.getElementById('submitBtn');
+  const message = document.getElementById('message');
+  const brand = document.getElementById('znacka');
+  const otherBrandField = document.getElementById('otherBrandField');
+  const otherBrand = document.getElementById('otherBrand');
+  let started = false;
+
+  function setMessage(type, text) {
+    message.className = 'notice ' + type;
+    message.textContent = text;
+  }
+
+  function analyticsEvent(name, params = {}) {
+    if (typeof gtag === 'function') gtag('event', name, params);
+  }
+
+  function markStart() {
+    if (started) return;
+    started = true;
+    analyticsEvent('join_start', { lead_source: 'free_interest' });
+  }
+
+  form.addEventListener('focusin', markStart, { once: true });
+
+  brand.addEventListener('change', () => {
+    const isOther = brand.value === 'ine';
+    otherBrandField.style.display = isOther ? '' : 'none';
+    otherBrand.required = isOther;
+    if (!isOther) otherBrand.value = '';
+  });
+
+  const offerFromUrl = new URLSearchParams(location.search).get('offer');
+  if (offerFromUrl === 'yes') document.getElementById('offerYes').checked = true;
+  if (offerFromUrl === 'no') document.getElementById('offerNo').checked = true;
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!form.reportValidity()) return;
+
+    const file = document.getElementById('offerFile').files[0];
+    if (file && (!/\.(pdf|jpe?g|png)$/i.test(file.name) || file.size === 0 || file.size > 10 * 1024 * 1024)) {
+      setMessage('error', 'Príloha musí byť PDF, JPG alebo PNG s veľkosťou do 10 MB.');
+      return;
+    }
+
+    const finalBrand = brand.value === 'ine' ? otherBrand.value.trim() : brand.value;
+    if (!finalBrand) {
+      setMessage('error', 'Vyplň značku vozidla.');
+      return;
+    }
+
+    const data = new FormData();
+    data.append('znacka', finalBrand);
+    data.append('model', document.getElementById('model').value.trim());
+    data.append('purchaseTiming', document.getElementById('purchaseTiming').value);
+    data.append('budget', document.getElementById('budget').value.trim());
+    data.append('configuration', document.getElementById('configuration').value.trim());
+    data.append('hasOffer', document.querySelector('input[name="hasOffer"]:checked')?.value || 'no');
+    data.append('fullName', document.getElementById('fullName').value.trim());
+    data.append('email', document.getElementById('email').value.trim());
+    data.append('telefon', document.getElementById('telefon').value.trim());
+    data.append('note', document.getElementById('note').value.trim());
+    data.append('privacyAccepted', document.getElementById('agreePrivacy').checked ? 'yes' : 'no');
+    if (file) data.append('offerFile', file);
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Odosielam...';
+    setMessage('ok', 'Odosielam tvoj dopyt...');
+
+    try {
+      const res = await fetch('/api/join-interest', { method: 'POST', body: data });
+      const payload = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(payload.error || 'Dopyt sa nepodarilo odoslať.');
+
+      const go = () => {
+        location.href = '/thanks.html?leadId=' + encodeURIComponent(payload.leadId || '');
+      };
+
+      if (typeof gtag === 'function') {
+        let redirected = false;
+        const redirectOnce = () => {
+          if (redirected) return;
+          redirected = true;
+          go();
+        };
+        gtag('event', 'generate_lead', {
+          lead_source: 'free_interest',
+          vehicle_brand: finalBrand,
+          event_callback: redirectOnce,
+          event_timeout: 1000
+        });
+        setTimeout(redirectOnce, 1100);
+      } else {
+        go();
+      }
+    } catch (err) {
+      setMessage('error', err.message || 'Nastala chyba. Skús to prosím znova.');
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Pridať môj dopyt bezplatne';
+    }
+  });
+})();
+</script>
+<div class="privacy-footer"><a href="/odstupenie.html" style="color:#b3c4dd;display:inline-block;padding:12px;margin-right:12px">Odstúpiť od zmluvy tu</a><button type="button" data-privacy-settings>Nastavenia cookies</button></div>
+</body>
+</html>

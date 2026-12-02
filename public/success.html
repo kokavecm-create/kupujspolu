@@ -1,15 +1,13 @@
 <!DOCTYPE html>
+
 <html lang="sk">
 <head>
-
-
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="icon" type="image/png" href="/favicon.png" />
-  <title>Platba potvrdená — kupujspolu.sk</title>
-  
-  <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="/favicon.png" rel="icon" type="image/png"/>
+<title>Platba potvrdená — kupujspolu.sk</title>
+<style>
     :root{
       --bg:#070B14;
       --surface:#0E1625;
@@ -446,143 +444,118 @@
 }
 
 </style>
-<link rel="stylesheet" href="/assets/site-shell.css"><script src="/assets/privacy.js"></script>
+<link href="/assets/site-shell.css" rel="stylesheet"/><script src="/assets/privacy.js"></script>
 </head>
 <body class="ks-inner ks-success">
-  <div class="topbar">
-    <div class="topbar-inner">
-      <a class="logo" href="/index.html"><span>kupuj<span style="color:#448aff">spolu</span><small>.sk</small></span></a>
-      <a class="back" href="/index.html">← Späť na hlavnú stránku</a>
-    </div>
-  </div>
-
-  <main class="page" id="paymentLoading">
-    <div class="status-pill" id="verificationPill">Overujem platbu</div>
-    <h1 id="verificationTitle">Overujeme potvrdenie platby.</h1>
-    <p class="lead" id="verificationText">Prosím, počkaj chvíľu. Overujeme stav platby priamo cez Stripe.</p>
-  </main>
-
-  <main class="page" id="paymentContent" style="display:none;">
-    <div class="status-pill">Platba potvrdená</div>
-
-    <h1>Platba potvrdená.<br>Prípad je zaradený do spracovania.</h1>
-
-    <p class="lead">
-      Ďakujeme. Tvoja platba za digitálnu službu bola úspešne prijatá. Úhradou servisného poplatku si potvrdil vážny záujem
+<div class="topbar">
+<div class="topbar-inner">
+<a class="logo" href="/index.html"><span>kupuj<span style="color:#448aff">spolu</span><small>.sk</small></span></a>
+<a class="back" href="/index.html">← Späť na hlavnú stránku</a>
+</div>
+</div>
+<main class="page" id="paymentLoading">
+<div class="status-pill" id="verificationPill">Overujem platbu</div>
+<h1 id="verificationTitle">Overujeme potvrdenie platby.</h1>
+<p class="lead" id="verificationText">Prosím, počkaj chvíľu. Overujeme stav platby priamo cez Stripe.</p>
+</main>
+<main class="page" id="paymentContent" style="display:none;">
+<div class="status-pill">Platba potvrdená</div>
+<h1>Platba potvrdená.<br/>Prípad je zaradený do spracovania.</h1>
+<p class="lead">
+      Ďakujeme. Tvoja platba za službu skupinového vyjednávania bola úspešne prijatá. Úhradou aktivačného poplatku si potvrdil účasť v konkrétnom vyjednávaní
       o kúpu nového auta a tvoja ponuka na nové, individuálne konfigurované alebo objednávkové vozidlo bola zaradená do systému.
-      Ďalšie spracovanie prebieha elektronicky podľa zvoleného plánu a obchodných podmienok.
+      Ďalšie spracovanie prebieha elektronicky podľa obchodných podmienok.
     </p>
-
-    <div class="lead-box">
-      <strong>Čo to znamená v praxi:</strong> tvoja ponuka bude zaradená medzi zákazníkov,
+<div class="lead-box">
+<strong>Čo to znamená v praxi:</strong> tvoja ponuka bude zaradená medzi zákazníkov,
       ktorí riešia rovnakú značku alebo porovnateľnú konfiguráciu nového vozidla. Po nazbieraní relevantných dopytov
       prebieha skupinové vyjednávanie s predajcami s cieľom dosiahnuť lepší obchodný výsledok.
     </div>
-
-    <section class="layout">
-      <div class="card">
-        <h2>Prehľad prípadu</h2>
-
-        <div class="info-grid">
-          <div class="info-row">
-            <div class="info-label">Upload ID</div>
-            <div class="info-value" id="uploadIdValue">—</div>
-          </div>
-
-          <div class="info-row">
-            <div class="info-label">Vybraný plán</div>
-            <div class="info-value">
-              <span class="plan-badge" id="planValue">Štandard</span>
-            </div>
-          </div>
-
-          <div class="info-row">
-            <div class="info-label">Stav platby</div>
-            <div class="info-value">
-              <span class="paid-badge">PAID</span>
-            </div>
-          </div>
-
-          <div class="info-row">
-            <div class="info-label">Forma spracovania</div>
-            <div class="info-value">Elektronicky</div>
-          </div>
-
-          <div class="info-row">
-            <div class="info-label">Typ prípadu</div>
-            <div class="info-value">Ponuka na nové vozidlo</div>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Čo nasleduje ďalej</h2>
-
-        <div class="steps">
-          <div class="step">
-            <strong>1. Overenie a spracovanie ponuky</strong>
-            <p>
-              Skontrolujeme, či je nahraná ponuka použiteľná a či ide o ponuku na nové auto od autorizovaného dealera
-              alebo z oficiálneho konfigurátora.
+<section class="layout">
+<div class="card">
+<h2>Prehľad prípadu</h2>
+<div class="info-grid">
+<div class="info-row">
+<div class="info-label">Upload ID</div>
+<div class="info-value" id="uploadIdValue">—</div>
+</div>
+<div class="info-row">
+<div class="info-label">Služba</div>
+<div class="info-value">
+<span class="plan-badge" id="planValue">Štandard</span>
+</div>
+</div>
+<div class="info-row">
+<div class="info-label">Stav platby</div>
+<div class="info-value">
+<span class="paid-badge">PAID</span>
+</div>
+</div>
+<div class="info-row">
+<div class="info-label">Forma spracovania</div>
+<div class="info-value">Elektronicky</div>
+</div>
+<div class="info-row">
+<div class="info-label">Typ prípadu</div>
+<div class="info-value">Ponuka na nové vozidlo</div>
+</div>
+</div>
+</div>
+<div class="card">
+<h2>Čo nasleduje ďalej</h2>
+<div class="steps">
+<div class="step">
+<strong>1. Overenie a spracovanie ponuky</strong>
+<p>
+              Skontrolujeme údaje dopytu a prípadnú nahranú ponuku. Podklady doplníme podľa potreby.
             </p>
-          </div>
-
-          <div class="step">
-            <strong>2. Zaradenie podľa značky a porovnateľnosti</strong>
-            <p>
+</div>
+<div class="step">
+<strong>2. Zaradenie podľa značky a porovnateľnosti</strong>
+<p>
               Tvoj prípad zaradíme medzi dopyty na rovnakú značku alebo porovnateľnú konfiguráciu
               a pripravíme ho na anonymizované porovnanie a skupinové vyjednávanie.
             </p>
-          </div>
-
-          <div class="step">
-            <strong>3. Faktúra za službu</strong>
-            <p>
-              Faktúru za digitálnu službu zasielame spravidla do 2–3 pracovných dní na email uvedený v objednávke.
+</div>
+<div class="step">
+<strong>3. Faktúra za službu</strong>
+<p id="invoiceInfoText">
+              Faktúru za platenú službu zasielame najneskôr do 3 pracovných dní od prijatia platby na e-mail uvedený v objednávke.
             </p>
-          </div>
-
-          <div class="step">
-            <strong>4. Skupinové vyjednávanie a doručenie výsledku</strong>
-            <p>
-              Po vytvorení relevantnej skupiny dopytov prebieha vyjednávanie s predajcami.
-              Výsledok ti doručíme elektronicky podľa zvoleného plánu a obchodných podmienok.
+</div>
+<div class="step">
+<strong>4. Skupinové vyjednávanie a doručenie výsledku</strong>
+<p>
+              Vyjednávanie sa začne po uplynutí lehoty na odstúpenie. Výsledok ti doručíme elektronicky v termíne uvedenom v aktivačnej ponuke.
             </p>
-          </div>
-        </div>
-
-        <div class="note">
+</div>
+</div>
+<div class="note">
           Ak budeme potrebovať doplniť údaje alebo spresniť konfiguráciu, budeme ťa kontaktovať emailom.
-          Potvrdenie o prijatí objednávky bolo odoslané automaticky po úspešnej úhrade.<br><br>Podmienky odstúpenia od zmluvy pre digitálnu službu sú uvedené v obchodných podmienkach. Ak spĺňate podmienky na odstúpenie od zmluvy, môžete podať žiadosť prostredníctvom formulára Odstúpenie od zmluvy.
-          <br><br>
+          Potvrdenie o prijatí objednávky dostaneš e-mailom po spracovaní úhrady.<br/><br/>Podmienky odstúpenia od platenej zmluvy sú uvedené v obchodných podmienkach. Ak spĺňate podmienky na odstúpenie od zmluvy, môžete podať žiadosť prostredníctvom formulára Odstúpenie od zmluvy.
+          <br/><br/>
           quantivo s.r.o. nie je platiteľom DPH. Cena služby je konečná.
         </div>
-
-        <div class="actions">
-          <a class="btn btn-brand" href="/upload.html">Nahrať ďalšiu ponuku</a>
-          <a class="btn btn-outline" href="/odstupenie.html">Odstúpenie od zmluvy</a>
-          <a class="btn btn-outline" href="/index.html">Späť na hlavnú stránku</a>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="footer">
-    <div>© 2026 kupujspolu.sk</div>
-    <div class="vat-note">quantivo s.r.o. nie je platiteľom DPH. Uvádzané ceny sú konečné.</div>
-    <div class="footer-links">
-      <a href="/vop.html">Obchodné podmienky</a>
-      <a href="/gdpr.html">Ochrana osobných údajov</a>
-      <a href="/kontakt.html">Kontakt</a>
-    </div>
-  </footer>
-
-  <script>
+<div class="actions">
+<a class="btn btn-brand" href="/join.html">Pridať ďalší dopyt</a>
+<a class="btn btn-outline" href="/odstupenie.html">Odstúpenie od zmluvy</a>
+<a class="btn btn-outline" href="/index.html">Späť na hlavnú stránku</a>
+</div>
+</div>
+</section>
+</main>
+<footer class="footer">
+<div>© 2026 kupujspolu.sk</div>
+<div class="vat-note">quantivo s.r.o. nie je platiteľom DPH. Uvádzané ceny sú konečné.</div>
+<div class="footer-links">
+<a href="/vop.html">Obchodné podmienky</a>
+<a href="/gdpr.html">Ochrana osobných údajov</a>
+<a href="/kontakt.html">Kontakt</a>
+</div>
+</footer>
+<script>
     function getPlanLabel(value) {
-      if (Number(value) === 399) {
-        return 'Garancia+';
-      }
-      return 'Štandard';
+      return 'Aktivácia skupinového vyjednávania';
     }
 
     function getQueryParam(name) {
@@ -601,7 +574,7 @@
     }
 
     function sendPurchaseOnce(payment) {
-      if (!window.ksPrivacy?.analyticsAllowed() || typeof gtag !== 'function') return;
+      if (payment.test || !window.ksPrivacy?.analyticsAllowed() || typeof gtag !== 'function') return;
 
       const storageKey = `ga4_purchase_${payment.transactionId}`;
       try {
@@ -613,8 +586,8 @@
         value: Number(payment.value),
         currency: payment.currency || 'EUR',
         items: [{
-          item_id: Number(payment.value) === 399 ? 'garancia_plus' : 'standard',
-          item_name: Number(payment.value) === 399 ? 'Garancia+' : 'Štandard',
+          item_id: 'group_activation',
+          item_name: 'Aktivácia skupinového vyjednávania',
           price: Number(payment.value),
           quantity: 1
         }],
@@ -648,8 +621,13 @@
           throw new Error(payment.error || 'Stripe zatiaľ nepotvrdil úspešnú platbu.');
         }
 
-        document.getElementById('uploadIdValue').textContent = payment.uploadId;
+        document.getElementById('uploadIdValue').textContent = payment.uploadId + (payment.test ? ' (TEST – bez reálnej úhrady)' : '');
         document.getElementById('planValue').textContent = getPlanLabel(payment.value);
+        document.querySelectorAll('a[href="/odstupenie.html"]').forEach(a=>a.href='/odstupenie.html?uploadId='+encodeURIComponent(payment.uploadId));
+        if (payment.test) {
+          document.querySelector('#paymentContent .status-pill').textContent = 'TEST – platba simulovaná';
+          document.getElementById('invoiceInfoText').textContent = 'TEST: reálna faktúra sa nevystavuje.';
+        }
         document.getElementById('paymentLoading').style.display = 'none';
         document.getElementById('paymentContent').style.display = 'block';
 
@@ -664,19 +642,16 @@
     window.addEventListener('ks-analytics-consent', () => { if (verifiedPaymentForAnalytics) sendPurchaseOnce(verifiedPaymentForAnalytics); });
     verifyPayment();
   </script>
-
-
-
-<div class="privacy-footer"><a href="/odstupenie.html" style="color:#b3c4dd;margin-right:18px;display:inline-block;padding:12px">Odstúpiť od zmluvy tu</a><button type="button" data-privacy-settings>Nastavenia cookies</button></div>
-<div class="ks-social-dock" aria-label="Sociálne siete a podpora">
-  <a href="https://wa.me/421904111311" target="_blank" rel="noopener" class="whatsapp-btn" aria-label="WhatsApp podpora">
-    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-  </svg>
-  </a>
-  <a href="https://www.facebook.com/profile.php?id=61570756407836&amp;sk=about&amp;locale=sk_SK" target="_blank" rel="noopener" class="social-btn social-facebook" aria-label="Facebook">f</a>
-  <a href="https://www.instagram.com/kupujspoluofficial/" target="_blank" rel="noopener" class="social-btn social-instagram" aria-label="Instagram">IG</a>
-  <a href="https://www.linkedin.com/company/kupujspolu-sk" target="_blank" rel="noopener" class="social-btn social-linkedin" aria-label="LinkedIn">in</a>
-  <a href="https://www.tiktok.com/@kupujspolu.sk" target="_blank" rel="noopener" class="social-btn social-tiktok" aria-label="TikTok">♪</a>
-<button type="button" class="ks-social-toggle" aria-label="Otvoriť kontakt a sociálne siete" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8 8H5l-3 3v-11a9 9 0 0 1 18 0Z"/><path d="M7 10h8M7 14h5"/></svg></button></div><script>document.querySelectorAll('.ks-social-toggle').forEach(b=>{const d=b.closest('.ks-social-dock');function close(){d.classList.remove('is-open');b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Otvoriť kontakt a sociálne siete')}b.addEventListener('click',()=>{const open=d.classList.toggle('is-open');b.setAttribute('aria-expanded',String(open));b.setAttribute('aria-label',open?'Zavrieť kontakty':'Otvoriť kontakt a sociálne siete')});document.addEventListener('click',e=>{if(!d.contains(e.target))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();b.focus()}})});</script></body>
+<div class="privacy-footer"><a href="/odstupenie.html" style="color:#b3c4dd;margin-right:18px;display:inline-block;padding:12px">Odstúpiť od zmluvy tu</a><button data-privacy-settings="" type="button">Nastavenia cookies</button></div>
+<div aria-label="Sociálne siete a podpora" class="ks-social-dock">
+<a aria-label="WhatsApp podpora" class="whatsapp-btn" href="https://wa.me/421904111311" rel="noopener" target="_blank">
+<svg aria-hidden="true" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"></path>
+</svg>
+</a>
+<a aria-label="Facebook" class="social-btn social-facebook" href="https://www.facebook.com/profile.php?id=61570756407836&amp;sk=about&amp;locale=sk_SK" rel="noopener" target="_blank">f</a>
+<a aria-label="Instagram" class="social-btn social-instagram" href="https://www.instagram.com/kupujspoluofficial/" rel="noopener" target="_blank">IG</a>
+<a aria-label="LinkedIn" class="social-btn social-linkedin" href="https://www.linkedin.com/company/kupujspolu-sk" rel="noopener" target="_blank">in</a>
+<a aria-label="TikTok" class="social-btn social-tiktok" href="https://www.tiktok.com/@kupujspolu.sk" rel="noopener" target="_blank">♪</a>
+<button aria-expanded="false" aria-label="Otvoriť kontakt a sociálne siete" class="ks-social-toggle" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-8 8H5l-3 3v-11a9 9 0 0 1 18 0Z"></path><path d="M7 10h8M7 14h5"></path></svg></button></div><script>document.querySelectorAll('.ks-social-toggle').forEach(b=>{const d=b.closest('.ks-social-dock');function close(){d.classList.remove('is-open');b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Otvoriť kontakt a sociálne siete')}b.addEventListener('click',()=>{const open=d.classList.toggle('is-open');b.setAttribute('aria-expanded',String(open));b.setAttribute('aria-label',open?'Zavrieť kontakty':'Otvoriť kontakt a sociálne siete')});document.addEventListener('click',e=>{if(!d.contains(e.target))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();b.focus()}})});</script></body>
 </html>

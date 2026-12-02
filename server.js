@@ -2,13 +2,16 @@ require('dotenv').config();
 
 const express = require('express');
 const path = require('path');
+const {randomUUID}=require('node:crypto');
 const cors = require('cors');
 const multer = require('multer');
 const { createClient } = require('@supabase/supabase-js');
 const Stripe = require('stripe');
 const { Resend } = require('resend');
+const { TEST_LEAD_PREFIX, isTestLead, isTestOrder, activationInvoiceAllowed } = require('./record-mode');
 
 const app = express();
+let activation;
 const PORT = process.env.PORT || 3000;
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
@@ -59,6 +62,10 @@ function makeUploadId() {
   return `UPL-${Date.now()}`;
 }
 
+function makeLeadId() {
+  return `LEAD-${Date.now()}`;
+}
+
 function escapeHtml(value) {
   return String(value ?? '')
     .replace(/&/g, '&amp;')
@@ -79,24 +86,13 @@ function formatCurrencyEur(value) {
 }
 
 function planMetaFromFee(fee) {
-  if (String(fee) === '399') {
-    return {
-      fee: '399',
-      amount: 39900,
-      label: 'Kupujspolu.sk — Garancia+',
-      shortLabel: 'Garancia+ (399 EUR)',
-      description: 'Digitálna služba skupinového vyjednávania — Garancia+',
-      guaranteeText: 'Garantovaná minimálna úspora 1 400 EUR oproti predloženej ponuke.'
-    };
-  }
-
   return {
     fee: '129',
     amount: 12900,
-    label: 'Kupujspolu.sk — Štandard',
-    shortLabel: 'Štandard (129 EUR)',
-    description: 'Digitálna služba skupinového vyjednávania — Štandard',
-    guaranteeText: 'Garantovaná minimálna úspora 700 EUR oproti predloženej ponuke.'
+    label: 'KupujSpolu.sk — Aktivácia skupinového vyjednávania',
+    shortLabel: 'Aktivácia skupinového vyjednávania (129 EUR)',
+    description: 'Aktivácia účasti v konkrétnom skupinovom vyjednávaní',
+    serviceText: 'Poplatok je za aktiváciu účasti a vykonanie služby skupinového vyjednávania. Konkrétna zľava ani obchodný výsledok nie sú garantované.'
   };
 }
 
@@ -105,6 +101,7 @@ function mapDbRow(row) {
 
   return {
     uploadId: row.upload_id,
+    testRecord: isTestLead(row) || isTestOrder(row),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     znacka: row.znacka || '',
@@ -188,8 +185,8 @@ function buildAdminEmailHtml(row) {
             Prišla nová objednávka
           </h1>
           <p style="margin:0;color:#cbd5e1;font:400 15px Arial,sans-serif;line-height:1.7;">
-            Platba bola úspešne potvrdená a prípad bol označený ako paid.
-            Ponuka bola zaradená do spracovania pre skupinové vyjednávanie.
+            Platba bola úspešne potvrdená a dopyt bol označený ako paid.
+            Zákazník aktivoval účasť v konkrétnom skupinovom vyjednávaní.
           </p>
         </div>
 
@@ -271,8 +268,7 @@ function buildAdminEmailHtml(row) {
           <div style="margin-top:18px;padding:16px 18px;background:#0b162b;border:1px solid #23314f;border-radius:16px;">
             <div style="color:#ffffff;font:700 14px Arial,sans-serif;margin-bottom:6px;">Čo ďalej</div>
             <div style="color:#cbd5e1;font:400 14px Arial,sans-serif;line-height:1.7;">
-              Skontroluj použiteľnosť ponuky a zaraď prípad podľa značky alebo porovnateľnej konfigurácie do spracovania.
-              Následne prebieha skupinové vyjednávanie s relevantnými predajcami.
+              Pokračuj v už pripravenej skupine a vykonaj dohodnuté kroky skupinového vyjednávania s relevantnými predajcami.
               Faktúra zákazníkovi má odísť spravidla do 2–3 pracovných dní.
             </div>
           </div>
@@ -302,8 +298,8 @@ function buildCustomerEmailHtml(row) {
             Ďakujeme, ${escapeHtml(displayName)}
           </h1>
           <p style="margin:0;color:#cbd5e1;font:400 15px Arial,sans-serif;line-height:1.7;">
-            Tvoja objednávka digitálnej služby bola úspešne prijatá.
-            Tvoja ponuka na nové vozidlo bola zaradená do spracovania pre skupinové vyjednávanie.
+            Tvoja platená aktivácia služby skupinového vyjednávania bola úspešne prijatá.
+            Tvoj dopyt na nové vozidlo bol zaradený do konkrétneho vyjednávania.
           </p>
         </div>
 
@@ -314,7 +310,7 @@ function buildCustomerEmailHtml(row) {
               <div><strong style="color:#ffffff;">Upload ID:</strong> ${escapeHtml(row.upload_id)}</div>
               <div><strong style="color:#ffffff;">Značka / model:</strong> ${escapeHtml(row.znacka)} / ${escapeHtml(row.model)}</div>
               <div><strong style="color:#ffffff;">Cena z ponuky:</strong> ${escapeHtml(formatCurrencyEur(row.cena))}</div>
-              <div><strong style="color:#ffffff;">Vybraný plán:</strong> ${escapeHtml(plan.shortLabel)}</div>
+              <div><strong style="color:#ffffff;">Služba:</strong> ${escapeHtml(plan.shortLabel)}</div>
               <div><strong style="color:#ffffff;">Cena služby:</strong> ${escapeHtml(formatCurrencyEur(Number(row.fee || 0)))}</div>
               <div><strong style="color:#ffffff;">Stav:</strong> PAID</div>
             </div>
@@ -331,18 +327,18 @@ function buildCustomerEmailHtml(row) {
           <div style="margin:0 0 16px;padding:16px 18px;background:#0b162b;border:1px solid #23314f;border-radius:16px;">
             <div style="color:#ffffff;font:700 15px Arial,sans-serif;margin-bottom:10px;">Čo sa bude diať ďalej</div>
             <ol style="margin:0;padding-left:18px;color:#cbd5e1;font:400 14px Arial,sans-serif;line-height:1.8;">
-              <li>Skontrolujeme, či je nahraná ponuka použiteľná a či ide o ponuku na nové auto od autorizovaného dealera alebo z oficiálneho konfigurátora.</li>
-              <li>Tvoj prípad zaradíme medzi dopyty na rovnakú značku alebo porovnateľnú konfiguráciu a pripravíme ho na anonymizované porovnanie.</li>
-              <li>Po vytvorení relevantnej skupiny prebieha skupinové vyjednávanie s predajcami s cieľom dosiahnuť lepší obchodný výsledok.</li>
-              <li>Faktúru za službu zasielame spravidla do 2–3 pracovných dní na email uvedený v objednávke.</li>
-              <li>Výsledok ti doručíme elektronicky podľa zvoleného plánu a obchodných podmienok.</li>
+              <li>Potvrdíme zaradenie tvojho dopytu do relevantnej skupiny.</li>
+              <li>Pri vyjednávaní použijeme údaje o požadovanom vozidle a prípadné podklady, ktoré si poskytol.</li>
+              <li>Oslovíme relevantného predajcu alebo predajcov a vyhodnotíme ich odpoveď.</li>
+              <li>Faktúru za službu zašleme elektronicky na e-mail uvedený pri dopyte.</li>
+              <li>Výsledok vyjednávania ti doručíme elektronicky podľa obchodných podmienok.</li>
             </ol>
           </div>
 
           <div style="margin:0 0 16px;padding:16px 18px;background:#10213f;border:1px solid #24457b;border-radius:16px;">
-            <div style="color:#ffffff;font:700 15px Arial,sans-serif;margin-bottom:8px;">Tvoj plán</div>
+            <div style="color:#ffffff;font:700 15px Arial,sans-serif;margin-bottom:8px;">Rozsah aktivácie</div>
             <div style="color:#dbeafe;font:400 14px Arial,sans-serif;line-height:1.8;">
-              ${escapeHtml(plan.guaranteeText)}
+              ${escapeHtml(plan.serviceText)}
             </div>
           </div>
 
@@ -444,7 +440,7 @@ async function sendCustomerEmail(row) {
 
 
 function buildWithdrawalAdminEmailHtml(payload) {
-  const submittedAt = new Date().toLocaleString('sk-SK', {
+  const submittedAt = new Date(payload.submittedAt).toLocaleString('sk-SK', {
     timeZone: 'Europe/Bratislava'
   });
 
@@ -477,7 +473,7 @@ function buildWithdrawalAdminEmailHtml(payload) {
             </tr>
             <tr>
               <td style="padding:12px 14px;border:1px solid #23314f;background:#091327;color:#ffffff;font:700 14px Arial,sans-serif;">Objednávka v adminovi</td>
-              <td style="padding:12px 14px;border:1px solid #23314f;background:#0b162b;color:#cbd5e1;font:400 14px Arial,sans-serif;">${payload.uploadMatched ? 'nájdená a označená ako refund_request' : 'nenájdená alebo Upload ID nebol uvedený'}</td>
+              <td style="padding:12px 14px;border:1px solid #23314f;background:#0b162b;color:#cbd5e1;font:400 14px Arial,sans-serif;">${payload.uploadMatched ? 'nájdená a označená ako refund_request' : 'neoznačená automaticky – over objednávku a údaje manuálne'}</td>
             </tr>
             <tr>
               <td style="padding:12px 14px;border:1px solid #23314f;background:#091327;color:#ffffff;font:700 14px Arial,sans-serif;">Meno / firma</td>
@@ -518,10 +514,10 @@ function buildWithdrawalCustomerEmailHtml(payload) {
             Žiadosť prijatá
           </div>
           <h1 style="margin:18px 0 8px;font:700 38px Arial,sans-serif;line-height:1.06;color:#ffffff;">
-            Žiadosť o odstúpenie od zmluvy bola prijatá
+            Oznámenie o odstúpení od zmluvy bolo prijaté
           </h1>
           <p style="margin:0;color:#cbd5e1;font:400 15px Arial,sans-serif;line-height:1.7;">
-            Dobrý deň, ${escapeHtml(payload.fullName)}, prijali sme vašu žiadosť o odstúpenie od zmluvy.
+            Dobrý deň, ${escapeHtml(payload.fullName)}, potvrdzujeme doručenie vášho oznámenia o odstúpení od zmluvy.
           </p>
         </div>
 
@@ -531,14 +527,18 @@ function buildWithdrawalCustomerEmailHtml(payload) {
             <div style="color:#cbd5e1;font:400 14px Arial,sans-serif;line-height:1.8;">
               <div><strong style="color:#ffffff;">Typ žiadosti:</strong> Odstúpenie od zmluvy</div>
               <div><strong style="color:#ffffff;">E-mail:</strong> ${escapeHtml(payload.email)}</div>
-              <div><strong style="color:#ffffff;">Upload ID:</strong> ${escapeHtml(payload.uploadId || 'neuvedené')}</div>
+              <div><strong style="color:#ffffff;">Identifikátor zmluvy:</strong> ${escapeHtml(payload.uploadId || 'neuvedené')}</div>
+              <div><strong>Odoslané (Europe/Bratislava):</strong> ${escapeHtml(new Date(payload.submittedAt).toLocaleString('sk-SK',{timeZone:'Europe/Bratislava'}))}</div>
+              <div><strong>Meno:</strong> ${escapeHtml(payload.fullName)}</div>
+              <div><strong>Oznámenie:</strong> Odstupujem od zmluvy o poskytnutí služby KupujSpolu.sk.</div>
+              <div style="white-space:pre-wrap"><strong>Doplňujúce údaje:</strong> ${escapeHtml(payload.reason || '—')}</div>
             </div>
           </div>
 
           <div style="margin:0 0 16px;padding:16px 18px;background:#10213f;border:1px solid #24457b;border-radius:16px;">
             <div style="color:#ffffff;font:700 15px Arial,sans-serif;margin-bottom:8px;">Čo bude nasledovať</div>
             <div style="color:#dbeafe;font:400 14px Arial,sans-serif;line-height:1.8;">
-              Žiadosť preveríme podľa obchodných podmienok, stavu poskytnutia digitálnej služby a príslušných právnych predpisov.
+              Žiadosť preveríme podľa obchodných podmienok, stavu poskytnutia platenej služby a príslušných právnych predpisov.
               O výsledku vybavenia vás budeme informovať e-mailom.
             </div>
           </div>
@@ -554,12 +554,11 @@ function buildWithdrawalCustomerEmailHtml(payload) {
   `;
 }
 
-async function markUploadAsRefundRequest(uploadId) {
+async function markUploadAsRefundRequest(uploadId, email) {
   const normalizedUploadId = String(uploadId || '').trim();
 
-  if (!normalizedUploadId) {
-    return false;
-  }
+  if (!normalizedUploadId || normalizedUploadId.startsWith('LEAD-')) return false;
+  if (normalizedUploadId.startsWith('UPL-ACT-')) return activation ? await activation.noteWithdrawal(normalizedUploadId,email) : false;
 
   const { data, error } = await supabase
     .from('uploads')
@@ -568,6 +567,8 @@ async function markUploadAsRefundRequest(uploadId) {
       updated_at: new Date().toISOString()
     })
     .eq('upload_id', normalizedUploadId)
+    .eq('email', email)
+    .eq('status', 'paid')
     .select('upload_id')
     .maybeSingle();
 
@@ -583,27 +584,18 @@ async function sendWithdrawalRequestEmails(payload) {
     throw new Error('Resend nie je nakonfigurovaný.');
   }
 
-  const adminResult = await resend.emails.send({
-    from: EMAIL_FROM,
-    to: [WITHDRAWAL_EMAIL_TO],
-    subject: `Refund request / odstúpenie od zmluvy — ${payload.uploadId || payload.email}`,
-    html: buildWithdrawalAdminEmailHtml(payload)
-  });
-
-  if (adminResult.error) {
-    throw new Error(`Resend withdrawal admin email error: ${adminResult.error.message || 'unknown error'}`);
+  const notice=payload.notice;
+  async function sendAndMark(kind,mail){
+    const field=kind+'_mail_at';if(notice[field])return;
+    const r=await resend.emails.send(mail,{idempotencyKey:'ks-withdraw-'+kind+'-'+notice.id});
+    if(r.error)throw Error(r.error.message||'Withdrawal email failed');
+    const {error}=await supabase.from('ks_withdrawal_requests').update({[field]:new Date().toISOString()}).eq('id',notice.id);if(error)throw error;
   }
-
-  const customerResult = await resend.emails.send({
-    from: EMAIL_FROM,
-    to: [payload.email],
-    subject: 'Potvrdenie prijatia žiadosti o odstúpenie od zmluvy — kupujspolu.sk',
-    html: buildWithdrawalCustomerEmailHtml(payload)
-  });
-
-  if (customerResult.error) {
-    throw new Error(`Resend withdrawal customer email error: ${customerResult.error.message || 'unknown error'}`);
-  }
+  const results=await Promise.allSettled([
+    sendAndMark('customer',{from:EMAIL_FROM,to:[payload.email],subject:'Potvrdenie odstúpenia od zmluvy — KupujSpolu.sk',html:buildWithdrawalCustomerEmailHtml(payload)}),
+    sendAndMark('admin',{from:EMAIL_FROM,to:[WITHDRAWAL_EMAIL_TO],subject:`Oznámenie o odstúpení od zmluvy — ${payload.uploadId || payload.email}`,html:buildWithdrawalAdminEmailHtml(payload)})
+  ]);
+  if(results.some(r=>r.status==='rejected'))throw Error('Oznámenie je uložené, niektorý e-mail čaká na opakované odoslanie.');
 }
 
 
@@ -696,6 +688,8 @@ app.post(
         console.error('Stripe webhook signature error:', err.message);
         return res.status(400).send(`Webhook Error: ${err.message}`);
       }
+
+      if (activation && await activation.webhook(event)) return res.json({received:true});
 
       if (event.type === 'checkout.session.completed') {
         const session = event.data.object;
@@ -799,6 +793,8 @@ app.post(
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.get('/api/legal/vop.pdf', (req,res)=>{res.set('Cache-Control','no-store');res.sendFile(path.join(__dirname,'legal','VOP.pdf'));});
+app.get('/api/legal/odstupenie.pdf', (req,res)=>{res.set('Cache-Control','no-store');res.sendFile(path.join(__dirname,'legal','Vzor-odstupenia.pdf'));});
 app.use(express.static(PUBLIC_DIR));
 
 const upload = multer({
@@ -847,6 +843,11 @@ app.get('/api/verify-payment', async (req, res) => {
     }
 
     const isPaid = session.payment_status === 'paid';
+    if (isPaid && session.metadata?.ksActivation) {
+      const m = await activation.refreshRefunds(await activation.finish(session));
+      if (m.state !== 'paid' || ['pending','failed'].includes(m.refund_status) || m.withdrawal_requested_at) return res.status(409).json({ok:false,error:'Platba bola vrátená alebo sa spracúva refundácia.'});
+      try { await activation.confirmation(m); } catch (e) { console.error('Activation confirmation pending:', e.message); }
+    }
     if (!isPaid) {
       return res.status(409).json({
         ok: false,
@@ -866,7 +867,8 @@ app.get('/api/verify-payment', async (req, res) => {
       uploadId,
       transactionId: session.id,
       value,
-      currency
+      currency,
+      test: session.livemode === false
     });
   } catch (error) {
     console.error('GET /api/verify-payment error:', error);
@@ -923,6 +925,98 @@ app.get('/api/upload/:id', requireAdmin, async (req, res) => {
   }
 });
 
+
+// Never accept a storage path from the browser; resolve it from the authorized record.
+app.get('/api/admin/attachment/:id', requireAdmin, async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.set('X-Content-Type-Options', 'nosniff');
+  try {
+    const { data: row, error } = await supabase.from('uploads')
+      .select('file_original_name,file_storage_path')
+      .eq('upload_id', req.params.id).single();
+    if (error || !row || !row.file_storage_path) {
+      return res.status(404).json({ error: 'Príloha nebola nájdená.' });
+    }
+    const { data: file, error: storageError } = await supabase.storage
+      .from(SUPABASE_BUCKET).download(row.file_storage_path);
+    if (storageError || !file) {
+      console.error('Admin attachment storage error:', storageError);
+      return res.status(404).json({ error: 'Prílohu sa nepodarilo načítať z úložiska.' });
+    }
+    const buffer = Buffer.from(await file.arrayBuffer());
+    res.attachment(sanitizeFilename(row.file_original_name || 'priloha'));
+    res.type('application/octet-stream');
+    return res.send(buffer);
+  } catch (error) {
+    console.error('Admin attachment error:', error);
+    return res.status(500).json({ error: 'Chyba pri sťahovaní prílohy.' });
+  }
+});
+
+app.post('/api/admin/status', requireAdmin, async (req, res) => {
+  try {
+    const { uploadId, status } = req.body || {};
+
+    const allowedStatuses = [
+      'new',
+      'verified',
+      'grouping',
+      'group_ready',
+      'payment_sent',
+      'negotiating',
+      'result',
+      'closed',
+      'canceled'
+    ];
+
+    if (!uploadId) {
+      return res.status(400).json({ error: 'Chýba uploadId.' });
+    }
+
+    if (!allowedStatuses.includes(String(status || ''))) {
+      return res.status(400).json({ error: 'Neplatný status dopytu.' });
+    }
+
+    const { data: existing, error: existingError } = await supabase
+      .from('uploads')
+      .select('*')
+      .eq('upload_id', uploadId)
+      .single();
+
+    if (existingError || !existing) {
+      return res.status(404).json({ error: 'Záznam nebol nájdený.' });
+    }
+
+    // Platené objednávky nech riadi Stripe/webhook. Tento endpoint je určený pre FREE lead pipeline.
+    if (!String(existing.upload_id || '').startsWith('LEAD-') || ['paid', 'checkout_created', 'pending_payment', 'payment_failed', 'refunded', 'refund_request'].includes(existing.status)) {
+      return res.status(409).json({ error: 'Tento záznam je v platobnom flow a status sa tu nemení.' });
+    }
+
+    const { data, error } = await supabase
+      .from('uploads')
+      .update({
+        status: String(status),
+        updated_at: new Date().toISOString()
+      })
+      .eq('upload_id', uploadId)
+      .select('*')
+      .single();
+
+    if (error || !data) {
+      console.error('POST /api/admin/status error:', error);
+      return res.status(500).json({ error: 'Status sa nepodarilo uložiť.' });
+    }
+
+    return res.json({
+      ok: true,
+      upload: mapDbRow(data)
+    });
+  } catch (error) {
+    console.error('POST /api/admin/status fatal error:', error);
+    return res.status(500).json({ error: 'Chyba servera pri ukladaní statusu.' });
+  }
+});
+
 app.post('/api/admin/invoice', requireAdmin, async (req, res) => {
   try {
     const {
@@ -936,6 +1030,16 @@ app.post('/api/admin/invoice', requireAdmin, async (req, res) => {
       return res.status(400).json({ error: 'Chýba uploadId.' });
     }
 
+    if (String(uploadId).startsWith('LEAD-')) {
+      return res.status(409).json({ error: 'Bezplatný dopyt nemá fakturáciu.' });
+    }
+
+    if (String(uploadId).startsWith('UPL-ACT-')) {
+      const {data: member, error: me} = await supabase.from('ks_group_members').select('test_mode,paid_at').eq('order_id',uploadId).maybeSingle();
+      if (me || !activationInvoiceAllowed(member)) return res.status(409).json({error:'TEST objednávku alebo neoverenú aktiváciu nemožno fakturovať.'});
+      const {data: order, error: oe} = await supabase.from('uploads').select('status').eq('upload_id',uploadId).single();
+      if (oe || !order || !['paid','refunded','refund_request'].includes(order.status)) return res.status(409).json({error:'Fakturácia je možná až po potvrdení platby.'});
+    }
     const normalizedStatus =
       invoiceStatus === 'vystavena' ? 'vystavena' : 'nevystavena';
 
@@ -974,6 +1078,7 @@ app.post('/api/admin/invoice', requireAdmin, async (req, res) => {
 app.post('/api/checkout-cancel', async (req, res) => {
   try {
     const { uploadId, fee } = req.body || {};
+    if (String(uploadId||'').startsWith('LEAD-') || String(uploadId||'').startsWith('UPL-ACT-')) return res.status(409).json({error:'Stav aktivácie riadi Stripe.'});
 
     if (!uploadId) {
       return res.status(400).json({ ok: false, error: 'Chýba uploadId.' });
@@ -1083,15 +1188,15 @@ app.post('/api/withdrawal-request', async (req, res) => {
       email,
       uploadId,
       reason,
-      confirmTruth,
-      confirmPrivacy
+      requestId
     } = req.body || {};
 
     const normalizedPayload = {
-      fullName: String(fullName || '').trim(),
-      email: String(email || '').trim(),
-      uploadId: String(uploadId || '').trim(),
-      reason: String(reason || '').trim()
+      fullName: String(fullName || '').trim().slice(0,200),
+      email: String(email || '').trim().slice(0,254),
+      uploadId: String(uploadId || '').trim().slice(0,200),
+      reason: String(reason || '').trim().slice(0,4000),
+      submittedAt: new Date().toISOString()
     };
 
     if (!normalizedPayload.fullName || !normalizedPayload.email) {
@@ -1102,21 +1207,22 @@ app.post('/api/withdrawal-request', async (req, res) => {
       return res.status(400).json({ error: 'E-mail nemá platný formát.' });
     }
 
-    if (!confirmTruth || !confirmPrivacy) {
-      return res.status(400).json({ error: 'Chýbajú povinné potvrdenia.' });
-    }
+    if (!normalizedPayload.uploadId && !normalizedPayload.reason) return res.status(400).json({error:'Uveď identifikátor zmluvy alebo údaje potrebné na jej identifikáciu.'});
 
-    const uploadMatched = await markUploadAsRefundRequest(normalizedPayload.uploadId);
-
-    await sendWithdrawalRequestEmails({
-      ...normalizedPayload,
-      uploadMatched
-    });
-
-    return res.json({
-      ok: true,
-      uploadMatched
-    });
+    const id=typeof requestId==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestId)?requestId:randomUUID();
+    const record={id,full_name:normalizedPayload.fullName,email:normalizedPayload.email,order_id:normalizedPayload.uploadId,details:normalizedPayload.reason,submitted_at:normalizedPayload.submittedAt};
+    const {error:insertError}=await supabase.from('ks_withdrawal_requests').upsert(record,{onConflict:'id',ignoreDuplicates:true});
+    if(insertError)throw insertError;
+    const {data:notice,error:readError}=await supabase.from('ks_withdrawal_requests').select('*').eq('id',id).single();
+    if(readError||!notice)throw readError||Error('Missing notice');
+    if(['full_name','email','order_id','details'].some(k=>notice[k]!==record[k]))return res.status(409).json({error:'Údaje oznámenia boli zmenené. Obnov stránku pre nové oznámenie.'});
+    normalizedPayload.submittedAt=notice.submitted_at;
+    const uploadMatched = notice.upload_matched || await markUploadAsRefundRequest(normalizedPayload.uploadId, normalizedPayload.email);
+    const {error:matchError}=await supabase.from('ks_withdrawal_requests').update({upload_matched:uploadMatched}).eq('id',id);
+    if(matchError)throw matchError;
+    let mailsAccepted=true;
+    try { await sendWithdrawalRequestEmails({...normalizedPayload,uploadMatched,notice}); } catch (e) { mailsAccepted=false; console.error('Withdrawal email pending:',e.message); }
+    return res.json({ok:true,mailsAccepted,submittedAt:normalizedPayload.submittedAt});
   } catch (error) {
     console.error('POST /api/withdrawal-request error:', error);
     return res.status(500).json({
@@ -1126,8 +1232,269 @@ app.post('/api/withdrawal-request', async (req, res) => {
 });
 
 
+
+function freeLeadTimingLabel(value) {
+  const labels = {
+    do_30_dni: 'Do 30 dní',
+    '1_3_mesiace': '1–3 mesiace',
+    '3_6_mesiacov': '3–6 mesiacov',
+    neskor: 'Neskôr'
+  };
+  return labels[String(value || '')] || String(value || '');
+}
+
+function buildFreeLeadNote({ purchaseTiming, budget, configuration, hasOffer, note }) {
+  const lines = [
+    'Typ záznamu: FREE_INTEREST',
+    `Plánovaný nákup: ${freeLeadTimingLabel(purchaseTiming) || '—'}`,
+    `Orientačný rozpočet: ${budget ? `${budget} EUR` : 'neuvedený'}`,
+    `Cenová ponuka / konfigurácia k dispozícii: ${hasOffer === 'yes' ? 'áno' : 'nie'}`,
+    `Preferovaná konfigurácia: ${configuration || 'neuvedená'}`,
+    `Poznámka zákazníka: ${note || '—'}`,
+    'Právne potvrdenie: VOP (verzia z 30.11.2026) + Ochrana osobných údajov'
+  ];
+  return lines.join('\n');
+}
+
+function buildFreeLeadAdminEmailHtml(row, meta) {
+  const fields = [
+    ['Lead ID', row.upload_id], ['Značka / model', `${row.znacka} / ${row.model}`],
+    ['Plánovaný nákup', freeLeadTimingLabel(meta.purchaseTiming)],
+    ['Rozpočet', meta.budget ? formatCurrencyEur(meta.budget) : 'neuvedený'],
+    ['Má ponuku', meta.hasOffer === 'yes' ? 'áno' : 'nie'], ['Meno', row.full_name],
+    ['E-mail', row.email], ['Telefón', row.telefon],
+    ['Príloha', row.file_original_name || 'bez prílohy'],
+    ['Konfigurácia', meta.configuration || 'neuvedená'], ['Poznámka', meta.note || '—']
+  ];
+  const rows = fields.map(([label, value]) => `<tr><td bgcolor="#111c2f" width="34%" style="padding:10px 12px;border-bottom:1px solid #334155;color:#e2e8f0;font:700 13px Arial,sans-serif;vertical-align:top;">${escapeHtml(label)}</td><td bgcolor="#111c2f" style="padding:10px 12px;border-bottom:1px solid #334155;color:#ffffff;font:400 14px Arial,sans-serif;line-height:20px;word-break:break-word;">${escapeHtml(value || '—').replace(/\r?\n/g, '<br>')}</td></tr>`).join('');
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f4f7fb"><tr><td align="center" style="padding:24px 12px;">
+  <!--[if mso]><table role="presentation" width="640" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:640px;border:1px solid #334155;" bgcolor="#111c2f">
+  <tr><td bgcolor="#0b1220" style="padding:24px;color:#ffffff;font-family:Arial,sans-serif;">
+  <p style="margin:0 0 12px;color:#93c5fd;font-size:12px;font-weight:bold;">KUPUJSPOLU.SK · NOVÝ BEZPLATNÝ DOPYT</p>
+  <h1 style="margin:0 0 12px;color:#ffffff;font:700 28px Arial,sans-serif;">${escapeHtml(row.znacka)} ${escapeHtml(row.model)}</h1>
+  <p style="margin:0;color:#e2e8f0;font:400 14px Arial,sans-serif;line-height:20px;">Zákazník sa bezplatne zaregistroval. Nebola vytvorená platba ani platená objednávka.</p></td></tr>
+  <tr><td bgcolor="#111c2f" style="padding:12px;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${rows}</table></td></tr>
+  </table><!--[if mso]></td></tr></table><![endif]--></td></tr></table>`;
+}
+
+function buildFreeLeadCustomerEmailHtml(row, meta) {
+  return `
+  <div style="margin:0;padding:0;background:#f4f7fb;">
+    <div style="max-width:720px;margin:0 auto;padding:24px 12px;">
+      <div style="background:#0b1220;border-radius:22px;overflow:hidden;border:1px solid #1f2a44;">
+        <div style="padding:28px;background:linear-gradient(135deg,#08101c 0%,#10213f 100%);">
+          <div style="display:inline-block;padding:8px 14px;border-radius:999px;background:#12331f;color:#dcfce7;border:1px solid #1f6b3a;font:700 12px Arial,sans-serif;">
+            Dopyt prijatý
+          </div>
+          <h1 style="margin:18px 0 8px;font:700 38px Arial,sans-serif;line-height:1.05;color:#ffffff;">
+            Zatiaľ nič neplatíš.
+          </h1>
+          <p style="margin:0;color:#cbd5e1;font:400 15px Arial,sans-serif;line-height:1.7;">
+            Dobrý deň, ${escapeHtml(row.full_name || 'zákazník')}. Prijali sme váš záujem o nové vozidlo ${escapeHtml(row.znacka)} ${escapeHtml(row.model)}.
+          </p>
+        </div>
+        <div style="padding:24px 28px;background:#0f172a;">
+          <div style="padding:16px 18px;background:#0b162b;border:1px solid #23314f;border-radius:16px;color:#cbd5e1;font:400 14px Arial,sans-serif;line-height:1.8;">
+            <div><strong style="color:#fff;">Referenčné číslo:</strong> ${escapeHtml(row.upload_id)}</div>
+            <div><strong style="color:#fff;">Plánovaný nákup:</strong> ${escapeHtml(freeLeadTimingLabel(meta.purchaseTiming))}</div>
+          </div>
+          <p style="color:#cbd5e1;font:400 14px Arial,sans-serif;line-height:1.8;">
+            Dopyt zaradíme medzi podobných záujemcov. Ak sa vytvorí relevantná skupina, ozveme sa vám s ďalším postupom a možnosťou zapojiť sa do spoločného vyjednávania.
+          </p>
+          <p style="color:#dbeafe;font:700 14px Arial,sans-serif;line-height:1.8;">
+            Samotnou registráciou nevzniká povinnosť zaplatiť 129 EUR ani inú cenu za službu.
+          </p>
+          <p style="color:#94a3b8;font:400 12px Arial,sans-serif;line-height:1.8;">
+            Vytvorenie skupiny ani konkrétny výsledok rokovania s predajcom nie je registráciou zaručený.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function sendFreeLeadEmails(row, meta, uploadedFile) {
+  if (!isResendConfigured()) {
+    console.warn('Resend nie je nakonfigurovaný, emaily k bezplatnému dopytu sa neposielajú.');
+    return;
+  }
+
+  // Pripoj už úspešne uložený súbor iba k internému e-mailu.
+  const attachment = uploadedFile && Buffer.isBuffer(uploadedFile.buffer)
+    ? { filename: sanitizeFilename(row.file_original_name || uploadedFile.originalname), content: uploadedFile.buffer.toString('base64') }
+    : await getStoredAttachment(row);
+  const adminPayload = {
+    from: EMAIL_FROM,
+    to: [ADMIN_EMAIL],
+    subject: `Nový bezplatný dopyt — ${row.upload_id} — ${row.znacka} ${row.model}`,
+    html: buildFreeLeadAdminEmailHtml(row, meta)
+  };
+  if (attachment) adminPayload.attachments = [attachment];
+  const [adminResult, customerResult] = await Promise.all([
+    resend.emails.send(adminPayload),
+    resend.emails.send({
+      from: EMAIL_FROM,
+      to: [row.email],
+      subject: `Dopyt sme prijali — ${row.znacka} ${row.model}`,
+      html: buildFreeLeadCustomerEmailHtml(row, meta)
+    })
+  ]);
+
+  if (adminResult.error) {
+    console.error('Resend free lead admin email error:', adminResult.error);
+  }
+  if (customerResult.error) {
+    console.error('Resend free lead customer email error:', customerResult.error);
+  }
+}
+
+app.post('/api/join-interest', upload.single('offerFile'), async (req, res) => {
+  let storagePath = null;
+
+  try {
+    const {
+      znacka,
+      model,
+      purchaseTiming,
+      budget,
+      configuration,
+      hasOffer,
+      fullName,
+      email,
+      telefon,
+      note,
+      privacyAccepted
+    } = req.body || {};
+
+    const normalized = {
+      znacka: String(znacka || '').trim(),
+      model: String(model || '').trim(),
+      purchaseTiming: String(purchaseTiming || '').trim(),
+      budget: String(budget || '').trim(),
+      configuration: String(configuration || '').trim(),
+      hasOffer: String(hasOffer || 'no').trim(),
+      fullName: String(fullName || '').trim(),
+      email: String(email || '').trim(),
+      telefon: String(telefon || '').trim(),
+      note: String(note || '').trim()
+    };
+
+    if (
+      !normalized.znacka ||
+      !normalized.model ||
+      !normalized.purchaseTiming ||
+      !normalized.fullName ||
+      !normalized.email ||
+      !normalized.telefon
+    ) {
+      return res.status(400).json({ error: 'Vyplň všetky povinné údaje.' });
+    }
+
+    if (!['do_30_dni', '1_3_mesiace', '3_6_mesiacov', 'neskor'].includes(normalized.purchaseTiming)) {
+      return res.status(400).json({ error: 'Neplatný termín plánovanej kúpy.' });
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalized.email)) {
+      return res.status(400).json({ error: 'E-mail nemá platný formát.' });
+    }
+
+    if (privacyAccepted !== 'yes') {
+      return res.status(400).json({ error: 'Chýba potvrdenie VOP a informácií o ochrane osobných údajov.' });
+    }
+
+    const numericBudget = normalized.budget ? Number(normalized.budget) : 0;
+    if (!Number.isSafeInteger(numericBudget) || numericBudget < 0) {
+      return res.status(400).json({ error: 'Orientačný rozpočet nemá platnú hodnotu.' });
+    }
+
+    const leadId = makeLeadId();
+
+    if (req.file) {
+      const safeFileName = sanitizeFilename(req.file.originalname);
+      storagePath = `${leadId}/${Date.now()}_${safeFileName}`;
+
+      const { error: storageError } = await supabase
+        .storage
+        .from(SUPABASE_BUCKET)
+        .upload(storagePath, req.file.buffer, {
+          contentType: req.file.mimetype,
+          upsert: false
+        });
+
+      if (storageError) {
+        console.error('Supabase free lead storage error:', storageError);
+        return res.status(500).json({ error: 'Prílohu sa nepodarilo uložiť.' });
+      }
+    }
+
+    const now = new Date().toISOString();
+    const insertPayload = {
+      upload_id: leadId,
+      created_at: now,
+      updated_at: now,
+      znacka: normalized.znacka,
+      model: normalized.model,
+      cena: numericBudget,
+      buyer_type: 'private',
+      full_name: normalized.fullName,
+      company_name: null,
+      ico: null,
+      dic: null,
+      icdph: null,
+      contact_person: null,
+      billing_address_street: null,
+      billing_address_city: null,
+      billing_address_zip: null,
+      email: normalized.email,
+      telefon: normalized.telefon,
+      billing_note: (process.env.KS_ACTIVATION_MODE === 'test' ? TEST_LEAD_PREFIX : '') + buildFreeLeadNote(normalized),
+      file_original_name: req.file ? req.file.originalname : null,
+      file_storage_path: storagePath,
+      fee: '',
+      status: 'new',
+      invoice_status: 'nevystavena',
+      invoice_issued_at: null,
+      invoice_number: null
+    };
+
+    const { data, error } = await supabase
+      .from('uploads')
+      .insert(insertPayload)
+      .select('*')
+      .single();
+
+    if (error) {
+      console.error('Supabase free lead insert error:', error);
+      if (storagePath) {
+        await supabase.storage.from(SUPABASE_BUCKET).remove([storagePath]);
+      }
+      return res.status(500).json({ error: 'Dopyt sa nepodarilo uložiť.' });
+    }
+
+    sendFreeLeadEmails(data, normalized, req.file).catch((mailError) => {
+      console.error('Odoslanie emailov k bezplatnému dopytu zlyhalo:', mailError);
+    });
+
+    return res.json({
+      ok: true,
+      leadId: data.upload_id,
+      status: data.status
+    });
+  } catch (error) {
+    console.error('POST /api/join-interest error:', error);
+    if (storagePath) {
+      try {
+        await supabase.storage.from(SUPABASE_BUCKET).remove([storagePath]);
+      } catch {}
+    }
+    return res.status(500).json({ error: 'Interná chyba servera.' });
+  }
+});
+
 app.post('/api/upload-offer', upload.single('offerFile'), async (req, res) => {
   try {
+    return res.status(410).json({ error: 'Pôvodný platený vstup je vypnutý. Použi bezplatný dopyt na /join.html.' });
     if (!req.file) {
       return res.status(400).json({ error: 'Nebola nahratá žiadna príloha.' });
     }
@@ -1236,105 +1603,9 @@ app.post('/api/upload-offer', upload.single('offerFile'), async (req, res) => {
   }
 });
 
-app.post('/api/create-checkout-session', async (req, res) => {
-  try {
-    const { fee, uploadId } = req.body;
+app.post('/api/create-checkout-session', (req,res) => res.status(410).json({error:'Platba je dostupná iba cez individuálnu aktivačnú výzvu.'}));
 
-    if (!uploadId || !fee) {
-      return res.status(400).json({ error: 'Chýba uploadId alebo fee.' });
-    }
-
-    const normalizedFee = String(fee);
-    if (!['129', '399'].includes(normalizedFee)) {
-      return res.status(400).json({ error: 'Neplatná hodnota fee.' });
-    }
-
-    const { data: existingUpload, error: fetchError } = await supabase
-      .from('uploads')
-      .select('*')
-      .eq('upload_id', uploadId)
-      .single();
-
-    if (fetchError || !existingUpload) {
-      return res.status(404).json({ error: 'Upload nebol nájdený.' });
-    }
-
-    if (PAYMENT_PROVIDER === 'test') {
-      await updateUploadStatus(uploadId, {
-        fee: normalizedFee,
-        status: 'paid'
-      });
-
-      try {
-        await sendPaymentEmailsForUpload(uploadId);
-      } catch (mailError) {
-        console.error('Odoslanie emailov v test režime zlyhalo:', mailError);
-      }
-
-      return res.json({
-        ok: true,
-        url: `${BASE_URL}/success.html?uploadId=${encodeURIComponent(uploadId)}&fee=${encodeURIComponent(normalizedFee)}`
-      });
-    }
-
-    if (PAYMENT_PROVIDER === 'stripe') {
-      if (!stripe) {
-        return res.status(500).json({ error: 'Stripe nie je nakonfigurovaný.' });
-      }
-
-      const pricing = planMetaFromFee(normalizedFee);
-
-      await updateUploadStatus(uploadId, {
-        fee: normalizedFee,
-        status: 'checkout_created'
-      });
-
-      const session = await stripe.checkout.sessions.create({
-        mode: 'payment',
-        success_url: `${BASE_URL}/success.html?uploadId=${encodeURIComponent(uploadId)}&fee=${encodeURIComponent(normalizedFee)}&session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${BASE_URL}/cancel.html?uploadId=${encodeURIComponent(uploadId)}&fee=${encodeURIComponent(normalizedFee)}&plan=${encodeURIComponent(normalizedFee)}`,
-        customer_email: existingUpload.email || undefined,
-        metadata: {
-          uploadId,
-          fee: normalizedFee
-        },
-        payment_intent_data: {
-          metadata: {
-            uploadId,
-            fee: normalizedFee
-          }
-        },
-        line_items: [
-          {
-            quantity: 1,
-            price_data: {
-              currency: 'eur',
-              unit_amount: pricing.amount,
-              product_data: {
-                name: pricing.label,
-                description: pricing.description
-              }
-            }
-          }
-        ]
-      });
-
-      return res.json({
-        ok: true,
-        url: session.url
-      });
-    }
-
-    if (PAYMENT_PROVIDER === 'gopay') {
-      return res.status(501).json({ error: 'GoPay ešte nie je nakonfigurovaný.' });
-    }
-
-    return res.status(400).json({ error: 'Neplatné nastavenie PAYMENT_PROVIDER v .env' });
-  } catch (error) {
-    console.error('POST /api/create-checkout-session error:', error);
-    res.status(500).json({ error: 'Nepodarilo sa vytvoriť checkout session.' });
-  }
-});
+activation = require('./activation').installActivation({app,supabase,stripe,resend,requireAdmin,escapeHtml,sendAdminEmail,BASE_URL,EMAIL_FROM,ADMIN_EMAIL,STRIPE_SECRET_KEY,upload,SUPABASE_BUCKET,sanitizeFilename});
 
 app.use('/api', (req, res) => {
   res.status(404).json({ error: 'API endpoint neexistuje.' });

@@ -1,15 +1,13 @@
 <!DOCTYPE html>
+
 <html lang="sk">
 <head>
-
-
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="icon" type="image/png" href="/favicon.png" />
-  <title>Odstúpenie od zmluvy — kupujspolu.sk</title>
-  
-  <style>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="/favicon.png" rel="icon" type="image/png"/>
+<title>Odstúpenie od platenej služby — KupujSpolu.sk</title>
+<style>
     :root{
       --bg:#070B14;
       --surface:#0E1625;
@@ -476,156 +474,115 @@
       .floating-socials .whatsapp-btn::after{display:none}
     }
   </style>
-<link rel="stylesheet" href="/assets/site-shell.css"><script src="/assets/privacy.js"></script>
+<link href="/assets/site-shell.css" rel="stylesheet"/><script src="/assets/privacy.js"></script>
 </head>
 <body class="ks-inner ks-odstupenie">
-  <div class="topbar">
-    <div class="topbar-inner">
-      <a class="logo" href="/index.html"><span>kupuj<span style="color:#448aff">spolu</span><small>.sk</small></span></a>
-      <a class="back" href="/index.html">← Späť na hlavnú stránku</a>
-    </div>
-  </div>
-
-  <section class="hero">
-    <div class="eyebrow">Odstúpenie od zmluvy</div>
-    <h1>Žiadosť o odstúpenie od zmluvy</h1>
-    <p class="hero-sub">
-      Tento formulár slúži na podanie žiadosti o odstúpenie od zmluvy pri digitálnej službe kupujspolu.sk.
-      Po odoslaní formulára bude žiadosť automaticky odoslaná prevádzkovateľovi na vybavenie.
-    </p>
-  </section>
-
-  <section class="wrap">
-    <div class="notice ok">
+<div class="topbar">
+<div class="topbar-inner">
+<a class="logo" href="/index.html"><span>kupuj<span style="color:#448aff">spolu</span><small>.sk</small></span></a>
+<a class="back" href="/index.html">← Späť na hlavnú stránku</a>
+</div>
+</div>
+<section class="hero">
+<div class="eyebrow">Odstúpenie od zmluvy</div>
+<h1>Odstúpenie od platenej služby</h1>
+<p class="hero-sub">Tento formulár slúži spotrebiteľovi na jednoznačné oznámenie odstúpenia od samostatnej platenej služby KupujSpolu.sk. <strong>Bezplatný dopyt nemusíš „odstupovať“ – môžeš ho kedykoľvek zrušiť e-mailom na info@kupujspolu.sk.</strong></p>
+</section>
+<section class="wrap">
+<div class="notice ok">
       Pre rýchle vybavenie uveď e-mail použitý pri objednávke a Upload ID, ak ho máš k dispozícii.
-      Upload ID nájdeš v potvrdení objednávky alebo na stránke potvrdenej platby.
+      Identifikátor nájdeš v potvrdení objednávky alebo na stránke potvrdenej platby.
     </div>
-
-    <div class="grid">
-      <div class="card">
-        <h2>Formulár žiadosti</h2>
-        <p>
+<div class="grid">
+<div class="card">
+<h2>Formulár žiadosti</h2>
+<p>
           Vyplň údaje nižšie a odošli formulár. Kópia žiadosti bude odoslaná aj na e-mail uvedený vo formulári.
         </p>
-
-        <form id="withdrawalForm" novalidate>
-          <div class="field">
-            <label for="fullName">Meno a priezvisko / názov firmy *</label>
-            <input id="fullName" name="fullName" type="text" required placeholder="napr. Ján Novák alebo Firma s.r.o.">
-          </div>
-
-          <div class="field">
-            <label for="email">E-mail použitý pri objednávke *</label>
-            <input id="email" name="email" type="email" required placeholder="napr. zakaznik@example.com">
-          </div>
-
-          <div class="field">
-            <label for="uploadId">Upload ID / identifikátor objednávky</label>
-            <input id="uploadId" name="uploadId" type="text" placeholder="napr. UPL-XXXXXXXXXXXXX">
-            <small>Ak ho nevieš nájsť, nechaj pole prázdne a uveď čo najviac údajov v poznámke.</small>
-          </div>
-
-          <div class="field">
-            <label for="reason">Dôvod alebo doplňujúce informácie</label>
-            <textarea id="reason" name="reason" placeholder="Nepovinné. Môžeš doplniť dôvod, popis situácie alebo ďalšie údaje k objednávke."></textarea>
-          </div>
-
-          <label class="checkbox">
-            <input type="checkbox" id="confirmTruth" required>
-            <span>
-              Potvrdzujem, že uvedené údaje sú pravdivé a žiadosť podávam k objednávke alebo platbe, ktorá sa ma týka.
-            </span>
-          </label>
-
-          <label class="checkbox">
-            <input type="checkbox" id="confirmPrivacy" required>
-            <span>
-              Beriem na vedomie, že údaje z tejto žiadosti budú spracované na účely vybavenia žiadosti,
-              komunikácie, evidencie a ochrany právnych nárokov podľa
-              <a href="/gdpr.html" target="_blank" rel="noopener">Ochrany osobných údajov</a>.
-            </span>
-          </label>
-
-          <button type="submit" class="btn btn-brand" id="submitBtn">Potvrdiť odstúpenie od zmluvy</button>
-
-          <div id="formMessage" class="notice form-message" role="status" aria-live="polite"></div>
-        </form>
-      </div>
-
-      <div class="card">
-        <h2>Dôležité informácie</h2>
-        <p>
-          kupujspolu.sk poskytuje digitálnu službu spracovania ponuky, anonymizovaného porovnania a skupinového vyjednávania.
-          Služba je určená pre zákazníkov s vážnym záujmom o kúpu nového, individuálne konfigurovaného alebo objednávkového auta.
-          Podmienky odstúpenia od zmluvy a prípadnej refundácie sú uvedené v obchodných podmienkach.
-        </p>
-
-        <div class="info-list">
-          <div class="info-row">
-            <strong>Prevádzkovateľ</strong>
-            <span>quantivo s.r.o.</span>
-          </div>
-          <div class="info-row">
-            <strong>E-mail</strong>
-            <span><a href="mailto:info@kupujspolu.sk">info@kupujspolu.sk</a></span>
-          </div>
-          <div class="info-row">
-            <strong>Telefón</strong>
-            <span><a href="tel:+421904111311">+421 904 111 311</a></span>
-          </div>
-          <div class="info-row">
-            <strong>DPH</strong>
-            <span>quantivo s.r.o. nie je platiteľom DPH</span>
-          </div>
+<form id="withdrawalForm" novalidate="">
+<div class="field">
+<label for="fullName">Meno a priezvisko / názov firmy *</label>
+<input id="fullName" name="fullName" placeholder="napr. Ján Novák alebo Firma s.r.o." required="" type="text"/>
+</div>
+<div class="field">
+<label for="email">E-mail použitý pri objednávke *</label>
+<input id="email" name="email" placeholder="napr. zakaznik@example.com" required="" type="email"/>
+</div>
+<div class="field">
+<label for="uploadId">Identifikátor dopytu / objednávky</label>
+<input id="uploadId" name="uploadId" placeholder="napr. UPL-XXXXXXXXXXXXX" type="text"/>
+<small>Ak ho nevieš nájsť, nechaj pole prázdne a uveď čo najviac údajov v poznámke.</small>
+</div>
+<div class="field">
+<label for="reason">Dôvod alebo doplňujúce informácie</label>
+<textarea id="reason" name="reason" placeholder="Nepovinné. Môžeš doplniť dôvod, popis situácie alebo ďalšie údaje k objednávke."></textarea>
+</div>
+<p>Odoslaním formulára oznamujem, že odstupujem od zmluvy o platenej službe KupujSpolu.sk. Dôvod odstúpenia nie je potrebný. Údaje spracúvame na vybavenie oznámenia podľa <a href="/gdpr.html" target="_blank" rel="noopener">ochrany osobných údajov</a>.</p>
+<button class="btn btn-brand" id="submitBtn" type="submit">Potvrdiť odstúpenie od zmluvy</button>
+<div aria-live="polite" class="notice form-message" id="formMessage" role="status"></div>
+</form>
+</div>
+<div class="card">
+<h2>Dôležité informácie</h2>
+<p>KupujSpolu.sk umožňuje bezplatnú registráciu dopytu a neskoršiu samostatnú platenú aktiváciu služby skupinového vyjednávania. Tento formulár je určený pre odstúpenie od platenej zmluvy.</p>
+<div class="info-list">
+<div class="info-row">
+<strong>Prevádzkovateľ</strong>
+<span>quantivo s.r.o.</span>
+</div>
+<div class="info-row">
+<strong>E-mail</strong>
+<span><a href="mailto:info@kupujspolu.sk">info@kupujspolu.sk</a></span>
+</div>
+<div class="info-row">
+<strong>Telefón</strong>
+<span><a href="tel:+421904111311">+421 904 111 311</a></span>
+</div>
+<div class="info-row">
+<strong>DPH</strong>
+<span>quantivo s.r.o. nie je platiteľom DPH</span>
+</div>
+</div>
+<div class="steps">
+<div class="step">
+<strong>1. Podanie žiadosti</strong>
+<span>Žiadosť odošleš priamo cez tento online formulár.</span>
+</div>
+<div class="step">
+<strong>2. Identifikácia objednávky</strong>
+<span>Podľa e-mailu a identifikátora preveríme platenú objednávku, prijatú platbu a stav poskytnutia služby.</span>
+</div>
+<div class="step">
+<strong>3. Posúdenie podľa VOP</strong>
+<span>Odstúpenie posúdime podľa obchodných podmienok, priebehu platenej služby a príslušných právnych predpisov.</span>
+</div>
+<div class="step">
+<strong>4. Odpoveď zákazníkovi</strong>
+<span>O výsledku vybavenia žiadosti ťa budeme informovať e-mailom.</span>
+</div>
+</div>
+<div class="notice warn" style="margin-top:16px;">
+          Bezplatný dopyt nie je platená objednávka. Ak chceš iba zrušiť bezplatný dopyt, napíš na info@kupujspolu.sk; tento formulár je určený pre odstúpenie od samostatnej platenej služby.
         </div>
-
-        <div class="steps">
-          <div class="step">
-            <strong>1. Podanie žiadosti</strong>
-            <span>Žiadosť odošleš priamo cez tento online formulár.</span>
-          </div>
-
-          <div class="step">
-            <strong>2. Identifikácia objednávky</strong>
-            <span>Podľa e-mailu, Upload ID a údajov v žiadosti preveríme platbu a stav digitálnej služby.</span>
-          </div>
-
-          <div class="step">
-            <strong>3. Posúdenie podľa VOP</strong>
-            <span>Žiadosť posúdime podľa obchodných podmienok, stavu poskytnutia digitálnej služby a príslušných právnych predpisov.</span>
-          </div>
-
-          <div class="step">
-            <strong>4. Odpoveď zákazníkovi</strong>
-            <span>O výsledku vybavenia žiadosti ťa budeme informovať e-mailom.</span>
-          </div>
-        </div>
-
-        <div class="notice warn" style="margin-top:16px;">
-          Odstúpenie od zmluvy a refundácia podľa garancie sú dve odlišné situácie.
-          Refundácia podľa garancie sa posudzuje podľa toho, či bol dosiahnutý garantovaný obchodný výsledok podľa zvoleného plánu.
-        </div>
-
-        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;">
-          <a class="btn btn-outline" href="/vop.html">Obchodné podmienky</a>
-          <a class="btn btn-outline" href="/kontakt.html">Kontakt</a>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <footer class="footer">
-    <div>© 2026 kupujspolu.sk</div>
-    <div class="vat-note">quantivo s.r.o. nie je platiteľom DPH. Uvádzané ceny sú konečné.</div>
-    <div class="footer-links">
-      <a href="/vop.html">Obchodné podmienky</a>
-      <a href="/gdpr.html">Ochrana osobných údajov</a>
-      <a href="/kontakt.html">Kontakt</a>
-      <a href="/index.html">Hlavná stránka</a>
-    </div>
-  </footer>
-
-  <script>
+<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;">
+<a class="btn btn-outline" href="/vop.html">Obchodné podmienky</a>
+<a class="btn btn-outline" href="/kontakt.html">Kontakt</a>
+</div>
+</div>
+</div>
+</section>
+<footer class="footer">
+<div>© 2026 kupujspolu.sk</div>
+<div class="vat-note">quantivo s.r.o. nie je platiteľom DPH. Uvádzané ceny sú konečné.</div>
+<div class="footer-links">
+<a href="/vop.html">Obchodné podmienky</a>
+<a href="/gdpr.html">Ochrana osobných údajov</a>
+<a href="/kontakt.html">Kontakt</a>
+<a href="/index.html">Hlavná stránka</a>
+</div>
+</footer>
+<script>
+    let requestId = crypto.randomUUID();
     const form = document.getElementById('withdrawalForm');
     const messageBox = document.getElementById('formMessage');
     const submitBtn = document.getElementById('submitBtn');
@@ -662,8 +619,7 @@
         email: document.getElementById('email').value.trim(),
         uploadId: document.getElementById('uploadId').value.trim(),
         reason: document.getElementById('reason').value.trim(),
-        confirmTruth: document.getElementById('confirmTruth').checked,
-        confirmPrivacy: document.getElementById('confirmPrivacy').checked
+        requestId: requestId
       };
 
       if (!payload.fullName || !payload.email) {
@@ -671,8 +627,8 @@
         return;
       }
 
-      if (!payload.confirmTruth || !payload.confirmPrivacy) {
-        setMessage('error', 'Pred odoslaním potvrď oba povinné súhlasy.');
+      if (!payload.uploadId && !payload.reason) {
+        setMessage('error', 'Uveď identifikátor zmluvy alebo údaje potrebné na jej identifikáciu.');
         return;
       }
 
@@ -692,8 +648,10 @@
           throw new Error(data.error || 'Žiadosť sa nepodarilo odoslať.');
         }
 
+        if(!data.mailsAccepted){setMessage('ok','Oznámenie bolo prijaté '+new Date(data.submittedAt).toLocaleString('sk-SK',{timeZone:'Europe/Bratislava'})+'. Potvrdenie e-mailom čaká na odoslanie. Opätovným kliknutím môžeš skúsiť odoslanie znova, bez zmeny údajov.');return;}
         form.reset();
-        setMessage('ok', 'Žiadosť o odstúpenie od zmluvy bola odoslaná. Potvrdenie bolo odoslané aj na uvedený e-mail.');
+        requestId = crypto.randomUUID();
+        setMessage('ok', 'Oznámenie o odstúpení od zmluvy bolo odoslané '+new Date(data.submittedAt).toLocaleString('sk-SK',{timeZone:'Europe/Bratislava'})+'. Potvrdenie bolo odoslané na uvedený e-mail.');
       } catch (error) {
         setMessage('error', error.message || 'Nastala chyba pri odosielaní žiadosti.');
       } finally {
@@ -704,18 +662,16 @@
 
     fillFromUrl();
   </script>
-
-  
-<div class="privacy-footer"><a href="/odstupenie.html" style="color:#b3c4dd;margin-right:18px;display:inline-block;padding:12px">Odstúpiť od zmluvy tu</a><button type="button" data-privacy-settings>Nastavenia cookies</button></div>
-<div class="ks-social-dock" aria-label="Sociálne siete a podpora">
-  <a href="https://wa.me/421904111311" target="_blank" rel="noopener" class="whatsapp-btn" aria-label="WhatsApp podpora">
-    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/>
-  </svg>
-  </a>
-  <a href="https://www.facebook.com/profile.php?id=61570756407836&amp;sk=about&amp;locale=sk_SK" target="_blank" rel="noopener" class="social-btn social-facebook" aria-label="Facebook">f</a>
-  <a href="https://www.instagram.com/kupujspoluofficial/" target="_blank" rel="noopener" class="social-btn social-instagram" aria-label="Instagram">IG</a>
-  <a href="https://www.linkedin.com/company/kupujspolu-sk" target="_blank" rel="noopener" class="social-btn social-linkedin" aria-label="LinkedIn">in</a>
-  <a href="https://www.tiktok.com/@kupujspolu.sk" target="_blank" rel="noopener" class="social-btn social-tiktok" aria-label="TikTok">♪</a>
-<button type="button" class="ks-social-toggle" aria-label="Otvoriť kontakt a sociálne siete" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8 8H5l-3 3v-11a9 9 0 0 1 18 0Z"/><path d="M7 10h8M7 14h5"/></svg></button></div><script>document.querySelectorAll('.ks-social-toggle').forEach(b=>{const d=b.closest('.ks-social-dock');function close(){d.classList.remove('is-open');b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Otvoriť kontakt a sociálne siete')}b.addEventListener('click',()=>{const open=d.classList.toggle('is-open');b.setAttribute('aria-expanded',String(open));b.setAttribute('aria-label',open?'Zavrieť kontakty':'Otvoriť kontakt a sociálne siete')});document.addEventListener('click',e=>{if(!d.contains(e.target))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();b.focus()}})});</script></body>
+<div class="privacy-footer"><a href="/odstupenie.html" style="color:#b3c4dd;margin-right:18px;display:inline-block;padding:12px">Odstúpenie od platenej služby</a><button data-privacy-settings="" type="button">Nastavenia cookies</button></div>
+<div aria-label="Sociálne siete a podpora" class="ks-social-dock">
+<a aria-label="WhatsApp podpora" class="whatsapp-btn" href="https://wa.me/421904111311" rel="noopener" target="_blank">
+<svg aria-hidden="true" viewbox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+<path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"></path>
+</svg>
+</a>
+<a aria-label="Facebook" class="social-btn social-facebook" href="https://www.facebook.com/profile.php?id=61570756407836&amp;sk=about&amp;locale=sk_SK" rel="noopener" target="_blank">f</a>
+<a aria-label="Instagram" class="social-btn social-instagram" href="https://www.instagram.com/kupujspoluofficial/" rel="noopener" target="_blank">IG</a>
+<a aria-label="LinkedIn" class="social-btn social-linkedin" href="https://www.linkedin.com/company/kupujspolu-sk" rel="noopener" target="_blank">in</a>
+<a aria-label="TikTok" class="social-btn social-tiktok" href="https://www.tiktok.com/@kupujspolu.sk" rel="noopener" target="_blank">♪</a>
+<button aria-expanded="false" aria-label="Otvoriť kontakt a sociálne siete" class="ks-social-toggle" type="button"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M20 11.5a8 8 0 0 1-8 8H5l-3 3v-11a9 9 0 0 1 18 0Z"></path><path d="M7 10h8M7 14h5"></path></svg></button></div><script>document.querySelectorAll('.ks-social-toggle').forEach(b=>{const d=b.closest('.ks-social-dock');function close(){d.classList.remove('is-open');b.setAttribute('aria-expanded','false');b.setAttribute('aria-label','Otvoriť kontakt a sociálne siete')}b.addEventListener('click',()=>{const open=d.classList.toggle('is-open');b.setAttribute('aria-expanded',String(open));b.setAttribute('aria-label',open?'Zavrieť kontakty':'Otvoriť kontakt a sociálne siete')});document.addEventListener('click',e=>{if(!d.contains(e.target))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape'){close();b.focus()}})});</script></body>
 </html>

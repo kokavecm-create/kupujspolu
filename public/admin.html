@@ -60,7 +60,7 @@
 
     .grid{
       display:grid;
-      grid-template-columns:1.1fr 1.2fr 220px 180px 180px;
+      grid-template-columns:repeat(2,minmax(170px,1fr)) repeat(2,minmax(135px,.8fr)) repeat(2,minmax(130px,.7fr));
       gap:12px;
       align-items:end;
     }
@@ -198,6 +198,14 @@
       white-space:nowrap;
     }
 
+    .status-new{ background:rgba(59,130,246,.18); color:#bfdbfe; }
+    .status-verified{ background:rgba(14,165,233,.18); color:#bae6fd; }
+    .status-grouping{ background:rgba(139,92,246,.18); color:#ddd6fe; }
+    .status-group_ready{ background:rgba(22,163,74,.18); color:#bbf7d0; }
+    .status-payment_sent{ background:rgba(245,158,11,.18); color:#fde68a; }
+    .status-negotiating{ background:rgba(6,182,212,.18); color:#cffafe; }
+    .status-result{ background:rgba(34,197,94,.18); color:#bbf7d0; }
+    .status-closed{ background:rgba(100,116,139,.25); color:#e2e8f0; }
     .status-paid{ background:rgba(22,163,74,.18); color:#bbf7d0; }
     .status-pending_payment{ background:rgba(245,158,11,.18); color:#fde68a; }
     .status-checkout_created{ background:rgba(37,99,235,.18); color:#bfdbfe; }
@@ -294,7 +302,7 @@
 </head>
 <body>
   <div class="wrap">
-    <h1>🔐 Admin panel</h1>
+    <h1>🔐 Admin panel</h1><p><a href="/groups.html" style="color:#93c5fd;font-weight:700">Správa skupín a aktivácií 129 € →</a></p>
 
     <div class="box">
       <div class="grid">
@@ -309,10 +317,22 @@
         </div>
 
         <div class="field">
-          <label for="statusFilter">Status objednávky</label>
+          <label for="recordTypeFilter">Typ záznamu</label>
+          <select id="recordTypeFilter"><option value="all">Bežné záznamy (bez TEST)</option><option value="free">FREE dopyty (bez TEST)</option><option value="order">Objednávky (bez TEST)</option><option value="invoice_due">Čakajú na fakturáciu (bez TEST)</option><option value="test">Iba TEST záznamy</option></select>
+        </div>
+        <div class="field">
+          <label for="statusFilter">Status záznamu</label>
           <select id="statusFilter">
             <option value="all">Všetky</option>
+            <option value="new">new</option>
+            <option value="verified">verified</option>
+            <option value="grouping">grouping</option>
+            <option value="group_ready">group_ready</option>
+            <option value="payment_sent">payment_sent</option>
             <option value="paid">paid</option>
+            <option value="negotiating">negotiating</option>
+            <option value="result">result</option>
+            <option value="closed">closed</option>
             <option value="pending_payment">pending_payment</option>
             <option value="checkout_created">checkout_created</option>
             <option value="payment_failed">payment_failed</option>
@@ -324,7 +344,7 @@
 
         <div class="field">
           <label>&nbsp;</label>
-          <button id="loadBtn">Načítať objednávky</button>
+          <button id="loadBtn">Načítať záznamy</button>
         </div>
 
         <div class="field">
@@ -347,15 +367,17 @@
         <table id="table">
           <thead>
             <tr>
-              <th>Upload ID</th>
+              <th>ID</th>
               <th>Dátum</th>
               <th>Značka</th>
               <th>Model</th>
-              <th>Cena</th>
+              <th>Typ záznamu</th>
+              <th>Plánovaný nákup</th>
+              <th>Cena / rozpočet</th>
               <th>Email</th>
               <th>Typ</th>
               <th>Plán</th>
-              <th>Status objednávky</th>
+              <th>Status</th>
               <th>Faktúra</th>
               <th>Číslo faktúry</th>
               <th>Dátum vystavenia</th>
@@ -367,10 +389,37 @@
     </div>
 
     <div class="box hidden" id="detailBox">
-      <h2>Detail objednávky</h2>
+      <h2>Detail záznamu</h2>
       <div class="detail-grid" id="detailGrid"></div>
 
-      <div class="invoice-panel">
+      <div class="invoice-panel" id="leadStatusPanel">
+        <h2 style="font-size:20px;">Stav dopytu: <span class="selected-id" id="selectedLeadId">—</span></h2>
+        <div class="invoice-grid">
+          <div class="field">
+            <label for="leadStatus">Pipeline status</label>
+            <select id="leadStatus">
+              <option value="new">new</option>
+              <option value="verified">verified</option>
+              <option value="grouping">grouping</option>
+              <option value="group_ready">group_ready</option>
+              <option value="payment_sent">payment_sent</option>
+              <option value="negotiating">negotiating</option>
+              <option value="result">result</option>
+              <option value="closed">closed</option>
+              <option value="canceled">canceled</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>&nbsp;</label>
+            <button id="saveLeadStatusBtn" class="btn-green">Uložiť status</button>
+          </div>
+        </div>
+        <div class="muted" style="margin-top:12px;">
+          Používaj pre bezplatné dopyty. Stav <strong>paid</strong> sa nastavuje iba platobným flow.
+        </div>
+      </div>
+
+      <div class="invoice-panel" id="billingPanel">
         <h2 style="font-size:20px;">Fakturácia pre: <span class="selected-id" id="selectedUploadId">—</span></h2>
 
         <div class="invoice-grid">
@@ -418,6 +467,13 @@
     const secretInput = document.getElementById('secret');
     const searchInput = document.getElementById('search');
     const statusFilter = document.getElementById('statusFilter');
+    const recordTypeFilter = document.getElementById('recordTypeFilter');
+    const linkParams=new URLSearchParams(location.search);
+    if(linkParams.has('order')) searchInput.value=linkParams.get('order').slice(0,200);
+    if(linkParams.get('record')==='test') recordTypeFilter.value='test';
+    const leadStatusEl = document.getElementById('leadStatus');
+    const saveLeadStatusBtn = document.getElementById('saveLeadStatusBtn');
+    const selectedLeadIdEl = document.getElementById('selectedLeadId');
     const loadBtn = document.getElementById('loadBtn');
     const exportBtn = document.getElementById('exportBtn');
     const errorDiv = document.getElementById('error');
@@ -469,12 +525,20 @@
     }
 
     function formatFee(value) {
-      if (String(value) === '399') return '399 EUR';
+      if (String(value) === '399') return '399 EUR (historický test)';
       if (String(value) === '129') return '129 EUR';
       return value || '';
     }
 
     function getStatusClass(status) {
+      if (status === 'new') return 'status-new';
+      if (status === 'verified') return 'status-verified';
+      if (status === 'grouping') return 'status-grouping';
+      if (status === 'group_ready') return 'status-group_ready';
+      if (status === 'payment_sent') return 'status-payment_sent';
+      if (status === 'negotiating') return 'status-negotiating';
+      if (status === 'result') return 'status-result';
+      if (status === 'closed') return 'status-closed';
       if (status === 'paid') return 'status-paid';
       if (status === 'pending_payment') return 'status-pending_payment';
       if (status === 'checkout_created') return 'status-checkout_created';
@@ -505,6 +569,31 @@
       return d.toISOString();
     }
 
+    function isTestRecord(u) {return u?.testRecord === true || isTestActivation(u);}
+    function isTestActivation(u) {return String(u?.uploadId||'').startsWith('UPL-ACT-') && String(u?.billingNote||'').includes('Režim: TEST -');}
+    function isFreeLead(u) {
+      return String(u?.uploadId || '').startsWith('LEAD-');
+    }
+
+    function freeLeadMeta(u) {
+      if (!isFreeLead(u)) return { timing:'', hasOffer:'', configuration:'', note:'' };
+      const raw = String(u.billingNote || '').replace(/\r\n/g, '\n');
+      const value = (label) => raw.split('\n').find(line => line.startsWith(label))?.slice(label.length).trim() || '';
+      const section = (start, end) => {
+        const i = raw.indexOf('\n' + start);
+        if (i < 0) return '';
+        const from = i + 1 + start.length;
+        const j = raw.lastIndexOf('\n' + end);
+        return raw.slice(from, j >= from ? j : undefined).trim();
+      };
+      return {
+        timing: value('Plánovaný nákup: '),
+        hasOffer: value('Cenová ponuka / konfigurácia k dispozícii: '),
+        configuration: section('Preferovaná konfigurácia: ', 'Poznámka zákazníka: '),
+        note: section('Poznámka zákazníka: ', 'Právne potvrdenie: ')
+      };
+    }
+
     function renderTable(rows) {
       tbody.innerHTML = '';
 
@@ -517,14 +606,16 @@
           <td>${escapeHtml(formatDate(u.createdAt || ''))}</td>
           <td>${escapeHtml(u.znacka || '')}</td>
           <td>${escapeHtml(u.model || '')}</td>
-          <td>${escapeHtml(u.cena || '')} €</td>
+          <td>${isFreeLead(u) ? '<span class="status status-verified">FREE dopyt'+(isTestRecord(u)?' TEST':'')+'</span>' : (isTestActivation(u)?'Objednávka TEST':'Objednávka')}</td>
+          <td>${escapeHtml(freeLeadMeta(u).timing || '—')}</td>
+          <td>${isFreeLead(u) && Number(u.cena || 0) === 0 ? '—' : escapeHtml(u.cena || '') + ' €'}</td>
           <td>${escapeHtml(u.email || '')}</td>
           <td>${escapeHtml(formatBuyerType(u.buyerType || ''))}</td>
-          <td>${escapeHtml(formatFee(u.fee || ''))}</td>
+          <td>${isFreeLead(u) ? '0 € / FREE' : escapeHtml(formatFee(u.fee || ''))}</td>
           <td><span class="status ${getStatusClass(u.status)}">${escapeHtml(u.status || '')}</span></td>
-          <td><span class="status ${getInvoiceClass(u.invoiceStatus)}">${escapeHtml(u.invoiceStatus || 'nevystavena')}</span></td>
-          <td>${escapeHtml(u.invoiceNumber || '')}</td>
-          <td>${escapeHtml(formatDate(u.invoiceIssuedAt || ''))}</td>
+          <td>${isFreeLead(u) ? '—' : `<span class="status ${getInvoiceClass(u.invoiceStatus)}">${escapeHtml(u.invoiceStatus || 'nevystavena')}</span>`}</td>
+          <td>${isFreeLead(u) ? '—' : escapeHtml(u.invoiceNumber || '')}</td>
+          <td>${isFreeLead(u) ? '—' : escapeHtml(formatDate(u.invoiceIssuedAt || ''))}</td>
         `;
 
         tr.addEventListener('click', () => renderDetail(u));
@@ -537,6 +628,10 @@
     function renderDetail(u) {
       selectedUpload = u;
       detailBox.classList.remove('hidden');
+      const free = isFreeLead(u);
+      const meta = freeLeadMeta(u);
+      document.getElementById('billingPanel').classList.toggle('hidden', free || isTestRecord(u));
+      document.getElementById('leadStatusPanel').classList.toggle('hidden', !free);
 
       const fullNameOrCompany = u.buyerType === 'company'
         ? (u.companyName || '')
@@ -550,16 +645,19 @@
 
       detailGrid.innerHTML = `
         <div class="detail-item"><strong>Upload ID</strong><span>${escapeHtml(u.uploadId || '')}</span></div>
-        <div class="detail-item"><strong>Status objednávky</strong><span>${escapeHtml(u.status || '')}</span></div>
+        <div class="detail-item"><strong>Status</strong><span>${escapeHtml(u.status || '')}</span></div>
 
         <div class="detail-item"><strong>Dátum vytvorenia</strong><span>${escapeHtml(formatDate(u.createdAt || ''))}</span></div>
         <div class="detail-item"><strong>Posledná zmena</strong><span>${escapeHtml(formatDate(u.updatedAt || ''))}</span></div>
 
         <div class="detail-item"><strong>Značka</strong><span>${escapeHtml(u.znacka || '')}</span></div>
         <div class="detail-item"><strong>Model</strong><span>${escapeHtml(u.model || '')}</span></div>
+        <div class="detail-item"><strong>Typ záznamu</strong><span>${free ? 'FREE dopyt' : (isTestActivation(u)?'Objednávka TEST – nevystavovať reálnu faktúru':'Objednávka')}</span></div>
+        <div class="detail-item"><strong>Plánovaný nákup</strong><span>${escapeHtml(meta.timing || '—')}</span></div>
+        ${free ? `<div class="detail-item"><strong>Cenová ponuka</strong><span>${escapeHtml(meta.hasOffer || '—')}</span></div><div class="detail-item"><strong>Konfigurácia</strong><span>${escapeHtml(meta.configuration || '—')}</span></div>` : ''}
 
-        <div class="detail-item"><strong>Cena</strong><span>${escapeHtml(u.cena || '')} €</span></div>
-        <div class="detail-item"><strong>Plán</strong><span>${escapeHtml(formatFee(u.fee || ''))}</span></div>
+        <div class="detail-item"><strong>Cena / rozpočet</strong><span>${isFreeLead(u) && Number(u.cena || 0) === 0 ? '—' : escapeHtml(u.cena || '') + ' €'}</span></div>
+        <div class="detail-item"><strong>Plán</strong><span>${isFreeLead(u) ? '0 € / FREE' : escapeHtml(formatFee(u.fee || ''))}</span></div>
 
         <div class="detail-item"><strong>Typ zákazníka</strong><span>${escapeHtml(formatBuyerType(u.buyerType || ''))}</span></div>
         <div class="detail-item"><strong>Meno / firma</strong><span>${escapeHtml(fullNameOrCompany)}</span></div>
@@ -573,15 +671,52 @@
         <div class="detail-item"><strong>DIČ</strong><span>${escapeHtml(u.dic || '')}</span></div>
         <div class="detail-item"><strong>IČ DPH</strong><span>${escapeHtml(u.icdph || '')}</span></div>
 
-        <div class="detail-item"><strong>Stav faktúry</strong><span>${escapeHtml(u.invoiceStatus || 'nevystavena')}</span></div>
-        <div class="detail-item"><strong>Číslo faktúry</strong><span>${escapeHtml(u.invoiceNumber || '')}</span></div>
+        ${free ? '' : `<div class="detail-item"><strong>Stav faktúry</strong><span>${escapeHtml(u.invoiceStatus || 'nevystavena')}</span></div>`}
+        ${free ? '' : `<div class="detail-item"><strong>Číslo faktúry</strong><span>${escapeHtml(u.invoiceNumber || '')}</span></div>`}
 
-        <div class="detail-item"><strong>Dátum vystavenia</strong><span>${escapeHtml(formatDate(u.invoiceIssuedAt || ''))}</span></div>
-        <div class="detail-item"><strong>Súbor</strong><span>${escapeHtml(u.fileOriginalName || '')}</span></div>
+        ${free ? '' : `<div class="detail-item"><strong>Dátum vystavenia</strong><span>${escapeHtml(formatDate(u.invoiceIssuedAt || ''))}</span></div>`}
+        <div class="detail-item"><strong>Súbor</strong><span>${escapeHtml(u.fileOriginalName || 'Bez prílohy')}</span>${u.fileStoragePath ? '<button type="button" id="downloadAttachmentBtn" style="margin-top:8px;cursor:pointer;">Stiahnuť prílohu</button>' : ''}</div>
 
-        <div class="detail-item full"><strong>Fakturačná adresa</strong><span>${escapeHtml(billingAddress)}</span></div>
+        ${free ? '' : `<div class="detail-item full"><strong>Fakturačná adresa</strong><span>${escapeHtml(billingAddress)}</span></div>`}
         <div class="detail-item full"><strong>Poznámka</strong><span>${escapeHtml(u.billingNote || '')}</span></div>
       `;
+
+      const downloadAttachmentBtn = document.getElementById('downloadAttachmentBtn');
+      if (downloadAttachmentBtn) downloadAttachmentBtn.addEventListener('click', async () => {
+        const secret = secretInput.value.trim();
+        if (!secret) { showError('Zadaj ADMIN SECRET.'); return; }
+        downloadAttachmentBtn.disabled = true;
+        downloadAttachmentBtn.textContent = 'Sťahujem...';
+        try {
+          const response = await fetch('/api/admin/attachment/' + encodeURIComponent(u.uploadId), {
+            headers: { 'x-admin-secret': secret }, cache: 'no-store'
+          });
+          if (!response.ok) {
+            const payload = await response.json().catch(() => ({}));
+            throw new Error(payload.error || 'Prílohu sa nepodarilo stiahnuť.');
+          }
+          const blob = await response.blob();
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          link.download = u.fileOriginalName || 'priloha';
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 30000);
+          showOk('Príloha bola pripravená na stiahnutie.');
+        } catch (err) {
+          showError(err.message || 'Prílohu sa nepodarilo stiahnuť.');
+        } finally {
+          downloadAttachmentBtn.disabled = false;
+          downloadAttachmentBtn.textContent = 'Stiahnuť prílohu';
+        }
+      });
+
+      selectedLeadIdEl.textContent = u.uploadId || '—';
+      const freePipelineStatuses = ['new','verified','grouping','group_ready','payment_sent','negotiating','result','closed','canceled'];
+      leadStatusEl.value = freePipelineStatuses.includes(u.status) ? u.status : 'new';
+      saveLeadStatusBtn.disabled = !free || !freePipelineStatuses.includes(u.status);
 
       selectedUploadIdEl.textContent = u.uploadId || '—';
       invoiceStatusEl.value = u.invoiceStatus || 'nevystavena';
@@ -595,6 +730,8 @@
 
       filteredUploads = allUploads.filter((u) => {
         const matchesStatus = status === 'all' ? true : (u.status === status);
+        const type = recordTypeFilter.value;
+        const matchesType = type === 'test' ? isTestRecord(u) : !isTestRecord(u) && (type === 'all' || (type === 'free' ? isFreeLead(u) : !isFreeLead(u)));
 
         const haystack = [
           u.uploadId,
@@ -609,7 +746,9 @@
           u.status,
           u.fee,
           u.invoiceStatus,
-          u.invoiceNumber
+          u.invoiceNumber,
+          freeLeadMeta(u).timing,
+          isFreeLead(u) ? 'FREE dopyt' : 'Objednávka'
         ]
           .filter(Boolean)
           .join(' ')
@@ -617,7 +756,8 @@
 
         const matchesSearch = q ? haystack.includes(q) : true;
 
-        return matchesStatus && matchesSearch;
+        const invoiceDue = type !== 'invoice_due' || (!isFreeLead(u) && u.status === 'paid' && u.invoiceStatus !== 'vystavena');
+        return matchesType && matchesStatus && matchesSearch && invoiceDue;
       });
 
       renderTable(filteredUploads);
@@ -666,7 +806,7 @@
         showError(err.message || 'Nepodarilo sa načítať objednávky.');
       } finally {
         loadBtn.disabled = false;
-        loadBtn.textContent = 'Načítať objednávky';
+        loadBtn.textContent = 'Načítať záznamy';
       }
     }
 
@@ -683,7 +823,9 @@
     }
 
     function csvEscape(value) {
-      const str = String(value ?? '');
+      let str = String(value ?? '');
+      // Prevent spreadsheet formula injection, including values starting with + or -.
+      if (/^[\s\uFEFF]*[=+@-]/.test(str) || /^[\t\r\n]/.test(str)) str = "'" + str;
       return '"' + str.replace(/"/g, '""') + '"';
     }
 
@@ -719,7 +861,13 @@
         'Billing ZIP',
         'Billing Note',
         'File Original Name',
-        'File Storage Path'
+        'File Storage Path',
+        'Typ záznamu',
+        'Plánovaný nákup',
+        'Má cenovú ponuku / konfiguráciu',
+        'Preferovaná konfigurácia',
+        'Poznámka zákazníka',
+        'Aktivácia – režim', 'Pôvodný FREE dopyt', 'Skupina ID'
       ];
 
       const rows = filteredUploads.map((u) => ([
@@ -748,7 +896,15 @@
         u.billingAddressZip || '',
         u.billingNote || '',
         u.fileOriginalName || '',
-        u.fileStoragePath || ''
+        u.fileStoragePath || '',
+        isFreeLead(u) ? 'FREE_INTEREST' : 'ORDER',
+        freeLeadMeta(u).timing,
+        freeLeadMeta(u).hasOffer,
+        freeLeadMeta(u).configuration,
+        freeLeadMeta(u).note,
+        isTestRecord(u) ? 'TEST' : (String(u.uploadId||'').startsWith('UPL-ACT-')?'LIVE':''),
+        String(u.billingNote||'').match(/^FREE dopyt: (.*)$/m)?.[1]||'',
+        String(u.billingNote||'').match(/^Skupina: (.*)$/m)?.[1]||''
       ]));
 
       const csv =
@@ -758,7 +914,7 @@
         rows.map(r => r.map(csvEscape).join(';')).join('\n');
 
       const date = new Date();
-      const filename = `kupujspolu_export_${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}.csv`;
+      const filename = `kupujspolu_${recordTypeFilter.value === 'test' ? 'TEST_' : ''}export_${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}.csv`;
       downloadCsv(filename, csv);
       showOk('Export bol vytvorený.');
     }
@@ -775,6 +931,8 @@
         showError('Najprv klikni na konkrétnu objednávku.');
         return;
       }
+
+      if (isFreeLead(selectedUpload) || isTestRecord(selectedUpload)) { showError('Bezplatný alebo TEST záznam nemá reálnu fakturáciu.'); return; }
 
       const payload = customPatch || {
         uploadId: selectedUpload.uploadId,
@@ -822,7 +980,46 @@
     loadBtn.addEventListener('click', loadData);
     exportBtn.addEventListener('click', exportToExcelCsv);
     searchInput.addEventListener('input', applyFilters);
+    saveLeadStatusBtn.addEventListener('click', async () => {
+      showError('');
+      const secret = secretInput.value.trim();
+      if (!secret) { showError('Zadaj ADMIN SECRET.'); return; }
+      if (!selectedUpload || !selectedUpload.uploadId) {
+        showError('Najprv vyber záznam.');
+        return;
+      }
+      const uploadId = selectedUpload.uploadId;
+      const status = leadStatusEl.value;
+      saveLeadStatusBtn.disabled = true;
+      saveLeadStatusBtn.textContent = 'Ukladám...';
+      try {
+        const res = await fetch('/api/admin/status', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-admin-secret': secret
+          },
+          body: JSON.stringify({ uploadId, status })
+        });
+        const payload = await res.json().catch(() => ({}));
+        if (!res.ok || !payload.ok || !payload.upload || payload.upload.uploadId !== uploadId || payload.upload.status !== status) {
+          throw new Error(payload.error || 'Server nepotvrdil uloženie statusu.');
+        }
+        allUploads = allUploads.map(u => u.uploadId === uploadId ? payload.upload : u);
+        applyFilters();
+        if (selectedUpload && selectedUpload.uploadId === uploadId) renderDetail(payload.upload);
+        showOk('Status bol uložený: ' + status);
+      } catch (err) {
+        showError(err.message || 'Status sa nepodarilo uložiť.');
+      } finally {
+        const allowed = ['new','verified','grouping','group_ready','payment_sent','negotiating','result','closed','canceled'];
+        saveLeadStatusBtn.disabled = !isFreeLead(selectedUpload) || !allowed.includes(selectedUpload.status);
+        saveLeadStatusBtn.textContent = 'Uložiť status';
+      }
+    });
+
     statusFilter.addEventListener('change', applyFilters);
+    recordTypeFilter.addEventListener('change', applyFilters);
 
     saveInvoiceBtn.addEventListener('click', () => saveInvoice());
 
